@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Admin · Sistemas Administrativos · 2C 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<style>
+  :root{
+    --navy:#003575; --navy-deep:#001F45; --gold:#F2BC42; --gold-deep:#C9922A;
+    --celeste:#EAF2F8; --celeste-line:#B9D3E8; --ink:#182333; --slate:#5B6B82; --slate-soft:#8B97A8;
+    --paper:#FBFAF6; --white:#FFFFFF; --teal:#2E7D6E; --teal-bg:#E4F2EF; --red:#C0392B; --red-bg:#FBEAE8;
+    --amber:#B7791F; --amber-bg:#FCF3DC;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font-family:'Inter',system-ui,sans-serif;font-size:15px;}
+  .hidden{display:none !important;}
+  button{font-family:inherit;cursor:pointer;}
+  input,select{font-family:inherit;font-size:15px;color:var(--ink);}
+
+  /* Acceso */
+  .gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+    background:linear-gradient(160deg,var(--navy) 0%,var(--navy-deep) 45%,var(--navy) 100%);}
+  .card{width:100%;max-width:460px;background:var(--white);border-radius:20px;box-shadow:0 24px 60px rgba(0,15,40,.35);overflow:hidden;}
+  .card-top{background:var(--navy);padding:26px 28px 20px;border-left:6px solid var(--gold);}
+  .eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:700;color:var(--gold);margin:0 0 6px;}
+  .card-top h1{font-family:'Lora',serif;font-size:22px;font-weight:600;color:#fff;margin:0;}
+  .card-body{padding:22px 28px 28px;}
+  label{display:block;font-size:12px;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:.04em;margin:16px 0 6px;}
+  .field{width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid var(--celeste-line);background:var(--paper);outline:none;}
+  .field:focus{border-color:var(--navy);}
+  .hint{font-size:12.5px;color:var(--slate-soft);margin:6px 0 0;line-height:1.5;}
+  .check{display:flex;gap:8px;align-items:center;margin-top:16px;font-size:13.5px;color:var(--slate);text-transform:none;letter-spacing:0;font-weight:500;}
+  .btn{padding:12px 18px;border:none;border-radius:12px;font-weight:700;font-size:14.5px;}
+  .btn-gold{background:var(--gold);color:var(--navy-deep);}
+  .btn-gold:hover:not(:disabled){background:var(--gold-deep);}
+  .btn-line{background:#fff;color:var(--navy);border:1.5px solid var(--celeste-line);}
+  .btn-line:hover{border-color:var(--navy);}
+  .btn:disabled{background:#E2E6EC;color:var(--slate-soft);cursor:not-allowed;}
+  .btn-full{width:100%;margin-top:22px;padding:14px;}
+  .msg{padding:12px 14px;border-radius:12px;font-size:13.5px;line-height:1.5;margin-top:16px;}
+  .msg.error{background:var(--red-bg);color:var(--red);}
+  .msg.info{background:var(--celeste);color:var(--navy);}
+  .msg.ok{background:var(--teal-bg);color:var(--teal);}
+
+  /* App */
+  header.bar{background:var(--navy);border-bottom:4px solid var(--gold);color:#fff;position:sticky;top:0;z-index:10;}
+  .bar-in{max-width:980px;margin:0 auto;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+  .bar-title{flex:1;min-width:180px;}
+  .bar-title .eyebrow{margin:0;}
+  .bar-title b{font-family:'Lora',serif;font-weight:600;font-size:18px;}
+  #saveState{font-size:12.5px;color:var(--celeste-line);}
+  #saveState.dirty{color:var(--gold);font-weight:600;}
+  main{max-width:980px;margin:0 auto;padding:16px 16px 80px;}
+  .tabs{display:flex;gap:6px;margin-bottom:16px;border-bottom:1.5px solid var(--celeste-line);}
+  .tab{background:none;border:none;padding:10px 16px;font-weight:600;font-size:14.5px;color:var(--slate);border-bottom:3px solid transparent;margin-bottom:-1.5px;}
+  .tab.on{color:var(--navy);border-bottom-color:var(--gold);}
+  .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;}
+  .tools select,.tools input[type=search]{padding:10px 12px;border-radius:10px;border:1.5px solid var(--celeste-line);background:#fff;}
+  .tools input[type=search]{flex:1;min-width:160px;}
+  .counter{background:var(--navy);color:#fff;border-radius:12px;padding:12px 16px;display:flex;align-items:baseline;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+  .counter .n{font-size:30px;font-weight:700;color:var(--gold);line-height:1;}
+  .counter .t{font-size:13.5px;color:var(--celeste-line);}
+  .counter .x{margin-left:auto;font-size:12.5px;color:var(--celeste-line);}
+  .list{background:#fff;border:1.5px solid var(--celeste-line);border-radius:12px;overflow:hidden;}
+  .row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--celeste);}
+  .row:last-child{border-bottom:none;}
+  .row .who{flex:1;min-width:0;}
+  .row .name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .row .sub{font-size:12px;color:var(--slate-soft);}
+  .pill{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap;}
+  .pill.ok{background:var(--teal-bg);color:var(--teal);}
+  .pill.warn{background:var(--amber-bg);color:var(--amber);}
+  .pill.danger{background:var(--red-bg);color:var(--red);}
+  .tog{min-width:104px;padding:9px 10px;border-radius:10px;font-weight:700;font-size:13.5px;border:1.5px solid var(--celeste-line);background:#fff;color:var(--slate);}
+  .tog.p{background:var(--teal);border-color:var(--teal);color:#fff;}
+  .mini{background:none;border:none;color:var(--navy);font-weight:600;font-size:13px;padding:6px 8px;}
+  .mini.del{color:var(--red);}
+  .empty{padding:24px;text-align:center;color:var(--slate-soft);}
+  .form-grid{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end;background:#fff;border:1.5px solid var(--celeste-line);border-radius:12px;padding:14px;margin-bottom:12px;}
+  .form-grid label{margin-top:0;}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px;}
+  .kpi{background:#fff;border:1.5px solid var(--celeste-line);border-radius:12px;padding:14px 16px;}
+  .kpi .l{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--slate);}
+  .kpi .v{font-family:'Lora',serif;font-size:32px;font-weight:600;color:var(--navy);line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums;}
+  .kpi .s{font-size:12.5px;color:var(--slate-soft);margin-top:2px;}
+  .kpi.alerta{border-color:#E9B8B1;} .kpi.alerta .v{color:var(--red);}
+  .panel{background:#fff;border:1.5px solid var(--celeste-line);border-radius:12px;padding:16px 18px;margin-bottom:14px;min-width:0;}
+  .panel h3{font-family:'Lora',serif;font-size:17px;font-weight:600;color:var(--navy);margin:0 0 2px;text-wrap:balance;}
+  .panel .nota{font-size:12.5px;color:var(--slate-soft);margin:0 0 10px;line-height:1.5;}
+  .panel .frase{font-size:14px;line-height:1.55;margin:10px 0 0;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .chart{overflow-x:auto;} .chart svg{display:block;width:100%;height:auto;min-width:420px;}
+  .chart text{font-family:'Inter',system-ui,sans-serif;fill:var(--slate);font-size:11px;}
+  .chart .gl{stroke:#E3EAF2;stroke-width:1;} .chart .ax{stroke:#B9C6D6;stroke-width:1;}
+  .stack{display:flex;height:22px;border-radius:6px;overflow:hidden;gap:2px;margin:6px 0 8px;}
+  .stack span{display:block;min-width:2px;}
+  .leyenda{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;}
+  .leyenda i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;}
+  .tabla{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums;}
+  .tabla th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--slate);font-weight:700;padding:6px 8px;border-bottom:1.5px solid var(--celeste-line);}
+  .tabla td{padding:7px 8px;border-bottom:1px solid var(--celeste);}
+  .tabla .barra{display:inline-block;height:8px;border-radius:4px;background:var(--navy);vertical-align:middle;margin-right:8px;}
+  details.lista{margin-top:10px;font-size:13.5px;} details.lista summary{cursor:pointer;font-weight:600;color:var(--navy);}
+  details.lista ul{margin:8px 0 0;padding-left:18px;columns:2;column-gap:24px;} details.lista li{margin-bottom:3px;break-inside:avoid;}
+  .contacto{border-top:1px solid var(--celeste);padding:12px 0 4px;}
+  .contacto:first-of-type{border-top:none;padding-top:4px;}
+  .contacto .cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .contacto .cab b{font-size:14.5px;color:var(--navy);}
+  .contacto .cab .n{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--celeste);color:var(--navy);}
+  .contacto .cab .por{font-size:12.5px;color:var(--slate-soft);flex:1;min-width:200px;}
+  .contacto ul{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px 18px;}
+  .contacto li{font-size:13.5px;line-height:1.35;}
+  .contacto li small{display:block;color:var(--slate-soft);font-size:12px;}
+  .redactor{background:var(--paper);border:1.5px solid var(--celeste-line);border-radius:12px;padding:12px 14px;margin-top:10px;}
+  .redactor label{margin-top:8px;}
+  .redactor textarea{width:100%;min-height:210px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--celeste-line);background:#fff;font-family:inherit;font-size:14px;line-height:1.5;color:var(--ink);resize:vertical;}
+  .redactor .acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;}
+  .redactor .acciones a.btn{text-decoration:none;display:inline-block;}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+  .nrow{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--celeste);flex-wrap:wrap;}
+  .nrow:last-child{border-bottom:none;}
+  .nrow .who{flex:1;min-width:170px;}
+  .nrow .nin{display:flex;gap:6px;}
+  .nrow .nin label{margin:0;font-size:10px;text-align:center;letter-spacing:0;}
+  .nrow .nin input{width:54px;padding:8px 4px;text-align:center;border-radius:8px;border:1.5px solid var(--celeste-line);background:var(--paper);font-weight:600;}
+  .nrow .nin input.mal{color:var(--red);}
+  .nrow .sit{min-width:124px;text-align:right;}
+  .pill.neutral{background:var(--celeste);color:var(--navy);}
+  .citem{background:#fff;border:1.5px solid var(--celeste-line);border-radius:12px;margin-bottom:8px;overflow:hidden;}
+  .citem.open{border-color:var(--navy);}
+  .chead{display:flex;align-items:center;gap:10px;padding:10px 14px;}
+  .chead .cdate{font-weight:700;color:var(--navy);min-width:52px;}
+  .chead .ctopic{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .badge{font-size:11px;font-weight:700;border-radius:6px;padding:3px 7px;white-space:nowrap;color:#fff;background:var(--navy);}
+  .badge.practica{background:var(--teal);} .badge.exam{background:var(--gold);color:var(--navy-deep);} .badge.holiday{background:var(--slate-soft);}
+  .cbody{padding:4px 14px 14px;border-top:1px solid var(--celeste);}
+  .cgrid{display:grid;grid-template-columns:1.4fr 1fr .7fr;gap:10px;}
+  .cbody textarea{width:100%;min-height:64px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--celeste-line);background:var(--paper);font-family:inherit;font-size:15px;color:var(--ink);resize:vertical;}
+  .cbody select.field{padding:11px 10px;}
+  .res{background:var(--paper);border:1px solid var(--celeste-line);border-radius:10px;padding:10px;margin-top:8px;display:grid;grid-template-columns:1.3fr .8fr auto;gap:8px;align-items:center;}
+  .res .dest{grid-column:1/-1;display:grid;grid-template-columns:.7fr 1.6fr .5fr;gap:8px;}
+  .res .field{padding:9px 10px;background:#fff;}
+  .res .ops{display:flex;gap:2px;}
+  .res .ops button{background:none;border:none;font-size:16px;padding:6px 8px;color:var(--navy);}
+  .cfoot{display:flex;gap:10px;justify-content:space-between;margin-top:12px;flex-wrap:wrap;}
+  .frow{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--celeste);}
+  .frow:last-child{border-bottom:none;}
+  .frow .who{flex:1;min-width:0;}
+  .frow a{color:var(--navy);font-weight:600;font-size:13px;text-decoration:none;}
+  @media(max-width:900px){.grid2{grid-template-columns:1fr;}}
+  @media(max-width:640px){details.lista ul{columns:1;}.cgrid{grid-template-columns:1fr 1fr;}.cgrid .wide{grid-column:1/-1;}.res{grid-template-columns:1fr auto;}.res .dest{grid-template-columns:1fr;}.form-grid{grid-template-columns:1fr 1fr;}.form-grid .wide{grid-column:1/-1;}.tog{min-width:88px;}}
+</style>
+</head>
+<body>
+
+<!-- ACCESO -->
+<div class="gate" id="gate">
+  <div class="card">
+    <div class="card-top">
+      <p class="eyebrow">Cátedra Saravia · Uso docente</p>
+      <h1>Administración del curso</h1>
+    </div>
+    <div class="card-body">
+      <div id="loginForm">
+        <label for="tokenInput">Token de GitHub</label>
+        <input class="field" type="password" id="tokenInput" autocomplete="off" placeholder="github_pat_…">
+        <p class="hint">Es lo que le permite a esta página guardar cambios en el sitio.</p>
+        <label for="passInput">Clave del padrón</label>
+        <input class="field" type="password" id="passInput" autocomplete="off">
+        <p class="hint">Protege la lista de alumnos. Si la perdés, no se puede recuperar.</p>
+        <label class="check"><input type="checkbox" id="rememberChk"> Recordar en este dispositivo</label>
+        <button class="btn btn-gold btn-full" id="loginBtn" type="button">Entrar</button>
+      </div>
+      <div id="setupForm" class="hidden">
+        <div class="msg info">Todavía no hay un padrón guardado en el sitio. Se va a crear uno nuevo, protegido con la clave que acabás de escribir, conservando la asistencia que ya está publicada.</div>
+        <label for="pass2Input">Repetí la clave del padrón</label>
+        <input class="field" type="password" id="pass2Input" autocomplete="off">
+        <button class="btn btn-gold btn-full" id="setupBtn" type="button">Crear padrón</button>
+      </div>
+      <div id="gateMsg" class="msg error hidden"></div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <header class="bar">
+    <div class="bar-in">
+      <div class="bar-title">
+        <p class="eyebrow">Sistemas Administrativos · 2C 2026</p>
+        <b>Administración</b>
+      </div>
+      <span id="saveState">Sin cambios</span>
+      <button class="btn btn-gold" id="saveBtn" type="button" disabled>Guardar y publicar</button>
+      <button class="mini" id="logoutBtn" type="button" style="color:#fff">Salir</button>
+    </div>
+  </header>
+  <main>
+    <div id="appMsg" class="msg hidden" style="margin:0 0 14px"></div>
+    <div class="tabs">
+      <button class="tab on" data-tab="tablero" type="button">Tablero</button>
+      <button class="tab" data-tab="seguimiento" type="button">Seguimiento</button>
+      <button class="tab" data-tab="asistencia" type="button">Asistencia</button>
+      <button class="tab" data-tab="alumnos" type="button">Alumnos</button>
+      <button class="tab" data-tab="notas" type="button">Notas</button>
+      <button class="tab" data-tab="cronograma" type="button">Cronograma</button>
+      <button class="tab" data-tab="casos" type="button">Casos</button>
+      <button class="tab" data-tab="archivos" type="button">Archivos</button>
+    </div>
+
+    <section id="tab-tablero">
+      <div class="tools" style="margin-bottom:12px"><label for="instSel" style="margin:0">Notas de</label><select id="instSel" aria-label="Instancia de evaluación"></select><span class="hint" id="instHint" style="margin:0"></span></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="panel">
+        <h3>Asistencia por clase</h3>
+        <p class="nota">Porcentaje del curso presente en cada clase dictada. Los parciales no se cuentan. Pasá el mouse por una barra para ver el detalle.</p>
+        <div class="chart" id="chAsis"></div>
+      </div>
+      <div class="grid2">
+        <div class="panel">
+          <h3>Cómo viene la asistencia de cada alumno</h3>
+          <p class="nota">Porcentaje acumulado de cada alumno sobre las clases dictadas hasta hoy.</p>
+          <div id="distAsis"></div>
+        </div>
+        <div class="panel">
+          <h3 id="titNotas">1er. parcial</h3>
+          <p class="nota">Cantidad de alumnos por nota. Las notas con decimales se agrupan con el entero de abajo.</p>
+          <div class="chart" id="chNotas"></div>
+          <div class="chips" id="chipsSit"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3 id="titRel">Asistencia y notas del 1er. parcial</h3>
+        <p class="nota" id="notaRel">Asistencia a las clases previas al parcial (1 a 10), según la nota que sacó cada uno.</p>
+        <div class="grid2">
+          <div id="tablaRel"></div>
+          <div class="chart" id="chRel"></div>
+        </div>
+        <p class="frase" id="fraseRel"></p>
+      </div>
+      <div class="panel" id="panelVistas">
+        <h3>Visitas al sitio</h3>
+        <div id="vistas"><p class="nota">Cargando…</p></div>
+      </div>
+    </section>
+
+    <section id="tab-seguimiento" class="hidden">
+      <div class="panel">
+        <h3>Para contactar</h3>
+        <p class="nota">Alumnos a los que conviene escribirles, con el motivo. "Dejó de venir" quiere decir que faltó a las últimas 2 clases dictadas. Con "Escribir mail" editás el texto y lo abrís en tu correo con los destinatarios en copia oculta.</p>
+        <div id="contactos"></div>
+      </div>
+    </section>
+
+    <section id="tab-asistencia" class="hidden">
+      <div class="tools">
+        <select id="claseSel" aria-label="Clase"></select>
+        <input type="search" id="buscar" placeholder="Buscar por nombre, registro o DNI">
+        <label class="check" style="margin:0"><input type="checkbox" id="soloAusentes"> Solo ausentes</label>
+        <button class="btn btn-line" id="importBtn" type="button">Importar Excel del Forms</button>
+        <input type="file" id="importInput" accept=".xlsx,.xls,.csv" class="hidden">
+      </div>
+      <div class="counter">
+        <span class="n" id="cntPres">0</span>
+        <span class="t" id="cntTxt"></span>
+        <span class="x" id="cntNote"></span>
+      </div>
+      <div class="list" id="listaAsis"></div>
+    </section>
+
+    <section id="tab-alumnos" class="hidden">
+      <div class="form-grid">
+        <div class="wide"><label for="nNombre">Nombre y apellido</label><input class="field" id="nNombre"></div>
+        <div><label for="nReg">N° de registro</label><input class="field" id="nReg" inputmode="numeric"></div>
+        <div><label for="nDni">DNI</label><input class="field" id="nDni" inputmode="numeric"></div>
+        <div class="wide"><button class="btn btn-gold" id="addBtn" type="button">Agregar alumno</button></div>
+      </div>
+      <div class="tools"><input type="search" id="buscar2" placeholder="Buscar por nombre, registro o DNI"><button class="btn btn-line" id="listadoBtn" type="button">Importar listado (CSV)</button><input type="file" id="listadoInput" accept=".csv,.txt" class="hidden"><span class="hint" id="totAlumnos" style="margin:0"></span></div>
+      <div class="list" id="listaAlu"></div>
+    </section>
+
+    <section id="tab-notas" class="hidden">
+      <div class="tools">
+        <input type="search" id="buscar3" placeholder="Buscar por nombre, registro o DNI">
+        <button class="btn btn-line" id="notasImpBtn" type="button">Importar planilla de notas</button>
+        <input type="file" id="notasImpInput" accept=".xlsx,.xls,.csv" class="hidden">
+      </div>
+      <div class="tools">
+        <select id="vaciosSel" aria-label="Instancia"><option value="p1">1er. Parcial</option><option value="p2">2do. Parcial</option><option value="rec">Recuperatorio</option><option value="final">Final</option></select>
+        <button class="btn btn-line" id="vaciosBtn" type="button">Marcar los vacíos como ausente</button>
+        <span class="hint" style="margin:0">Nota de 1 a 10, o A para ausente. Cada alumno ve solo la suya, con registro y DNI.</span>
+      </div>
+      <div class="counter" style="display:block;font-size:13.5px;line-height:1.7" id="notasResumen"></div>
+      <div class="list" id="listaNotas"></div>
+    </section>
+
+    <section id="tab-cronograma" class="hidden">
+      <div class="tools">
+        <button class="btn btn-line" id="addItemBtn" type="button">+ Agregar fecha</button>
+        <span class="hint" style="margin:0">Tocá una fecha para editarla. Los cambios se publican con "Guardar y publicar".</span>
+      </div>
+      <div id="listaCrono"><div class="empty">Cargando cronograma…</div></div>
+    </section>
+
+    <section id="tab-casos" class="hidden">
+      <div class="tools">
+        <button class="btn btn-line" id="addCasoBtn" type="button">+ Agregar caso</button>
+        <span class="hint" style="margin:0">Es lo que se ve en la página Casos Prácticos, en este orden. Se publica con "Guardar y publicar".</span>
+      </div>
+      <div id="listaCasos"><div class="empty">Cargando casos…</div></div>
+    </section>
+
+    <section id="tab-archivos" class="hidden">
+      <div class="tools">
+        <button class="btn btn-gold" id="upBtn" type="button">Subir archivos</button>
+        <input type="file" id="upInput" multiple class="hidden">
+        <span class="hint" id="upState" style="margin:0">PDF, videos o imágenes. Se publican apenas terminan de subir.</span>
+      </div>
+      <div class="list" id="listaArch"><div class="empty">Cargando archivos…</div></div>
+    </section>
+  </main>
+</div>
+
+<script>
+// ---------- CONFIGURACIÓN ----------
+// Versión de esta página: si en el sitio hay una más nueva (GitHub guarda las páginas hasta 10 min en el navegador), se recarga sola
+const VERSION_ADMIN = "cbdbb850af";
+(async function(){
+  try{
+    const r = await fetch(location.pathname + '?nc=' + Date.now(), {cache:'no-store'});
+    const m = r.ok && (await r.text()).match(/const VERSION_ADMIN = "([^"]+)"/);
+    if(m && m[1] !== VERSION_ADMIN && new URLSearchParams(location.search).get('v') !== m[1]) location.replace(location.pathname + '?v=' + m[1]);
+  }catch(e){}
+})();
+const OWNER = "caraballosofi-stack";
+const REPO = "Cronograma-Sistemas-Administrativos-2C2026";
+const BRANCH = "main";
+const ARCH_PADRON = "padron.enc.json";        // padrón cifrado (nombres, registro, DNI)
+const ARCH_NOTAS = "notas_data.json";         // notas cifradas por alumno (las lee mi_asistencia.html)
+const NOTA_MIN = 4, SUMA_PROMO = 13;          // reglas de la cátedra
+const ARCH_CASOS = "casos_data.json";         // lo que lee casos.html
+const ARCH_CRONO = "cronograma_data.json";    // lo que lee cronograma.html
+const ARCH_PUBLICO = "asistencia_data.json";  // lo que lee Mi Asistencia (solo hashes)
+const SALT = "SA-Saravia-2C2026";
+// Registros de Forms hechos desde estas cuentas se toman por los datos tipeados (carga manual de la docente)
+const CORREOS_DOCENTES = ["27sc35272830@campus.economicas.uba.ar"];
+
+// Sesiones del cronograma: [numero, fecha, esExamenExcluido] — igual que en mi_asistencia.html
+const SESIONES = [
+  [1,"2026-08-13",false],[2,"2026-08-20",false],[3,"2026-08-24",false],[4,"2026-08-27",false],
+  [5,"2026-08-31",false],[6,"2026-09-03",false],[7,"2026-09-07",false],[8,"2026-09-10",false],
+  [9,"2026-09-14",false],[10,"2026-09-17",false],[11,"2026-09-24",true],[12,"2026-09-28",false],
+  [13,"2026-10-01",false],[14,"2026-10-05",false],[15,"2026-10-08",false],[16,"2026-10-15",false],
+  [17,"2026-10-19",false],[18,"2026-10-22",false],[19,"2026-10-26",false],[20,"2026-10-29",false],
+  [21,"2026-11-02",false],[22,"2026-11-05",false],[24,"2026-11-12",false],
+  [25,"2026-11-16",true],[26,"2026-11-19",false],[27,"2026-11-26",true],[28,"2026-12-03",true]
+];
+
+// ---------- UTILIDADES ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const soloDig = s => String(s ?? '').replace(/\D/g,'');
+const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function hoyStr(){ const d=new Date(), p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
+function fechaCorta(f){ const [y,m,d]=f.split('-'); return `${d}/${m}`; }
+function b64(bytes){ let s=''; for(let i=0;i<bytes.length;i+=0x8000) s+=String.fromCharCode.apply(null, bytes.subarray(i,i+0x8000)); return btoa(s); }
+function unb64(str){ const s=atob(str.replace(/\s/g,'')); const out=new Uint8Array(s.length); for(let i=0;i<s.length;i++) out[i]=s.charCodeAt(i); return out; }
+async function sha256hex(text){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+// SHA-256 sincrónico (se usa solo al crear el padrón, para recuperar los N° de registro ya publicados)
+const SHA_K = [], SHA_H = [];
+(function(){ let n=2,c=0; const frac=x=>((x-Math.floor(x))*4294967296)|0;
+  while(c<64){ let p=true; for(let i=2;i*i<=n;i++){ if(n%i===0){p=false;break;} }
+    if(p){ if(c<8) SHA_H[c]=frac(Math.pow(n,1/2)); SHA_K[c]=frac(Math.pow(n,1/3)); c++; } n++; } })();
+function sha256HexSync(str){
+  const b=[]; for(let i=0;i<str.length;i++) b.push(str.charCodeAt(i)&255);
+  const l=b.length*8; b.push(0x80); while(b.length%64!==56) b.push(0);
+  for(let i=7;i>=0;i--) b.push(i>3?0:(l>>>(i*8))&255);
+  const H=SHA_H.slice(), w=new Int32Array(64), r=(x,k)=>(x>>>k)|(x<<(32-k));
+  for(let o=0;o<b.length;o+=64){
+    for(let i=0;i<16;i++) w[i]=(b[o+4*i]<<24)|(b[o+4*i+1]<<16)|(b[o+4*i+2]<<8)|b[o+4*i+3];
+    for(let i=16;i<64;i++){ const s0=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3), s1=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10); w[i]=(w[i-16]+s0+w[i-7]+s1)|0; }
+    let a=H[0],bb=H[1],cc=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(let i=0;i<64;i++){ const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+SHA_K[i]+w[i])|0, t2=((r(a,2)^r(a,13)^r(a,22))+((a&bb)^(a&cc)^(bb&cc)))|0;
+      h=g;g=f;f=e;e=(d+t1)|0;d=cc;cc=bb;bb=a;a=(t1+t2)|0; }
+    H[0]=(H[0]+a)|0;H[1]=(H[1]+bb)|0;H[2]=(H[2]+cc)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+  }
+  return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
+}
+// Arma el padrón inicial con lo ya publicado: recupera cada N° de registro y lo une con la entrada de DNI que lo acompaña
+async function padronDesdePublicado(pub, progreso){
+  const claves = Object.keys(pub), pos = new Map(claves.map((k,i)=>[k,i])), regDe = {};
+  for(let n=0;n<1000000;n++){
+    const s = String(n).padStart(6,'0'), hx = sha256HexSync(s + SALT);
+    if(pos.has(hx)) regDe[hx] = s;
+    if(n % 50000 === 0){ progreso(Math.round(n/10000)); await new Promise(r=>setTimeout(r)); }
+  }
+  const alumnos = [], legado = {...pub};
+  claves.forEach((k,i) => {
+    if(!regDe[k]) return;
+    const sig = claves[i+1];
+    const dniHash = (sig && !regDe[sig] && JSON.stringify(pub[sig]) === JSON.stringify(pub[k])) ? sig : '';
+    alumnos.push({id:alumnos.length+1, nombre:'Sin nombre · Reg. '+regDe[k], sinNombre:true, registro:regDe[k], dni:'', dniHash, email:'', clases:[...pub[k].clases_asistidas]});
+    delete legado[k]; if(dniHash) delete legado[dniHash];
+  });
+  return {version:1, alumnos, legado};
+}
+function titulo(s){ return String(s).trim().toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (m,a,b)=>a+b.toUpperCase()); }
+
+// ---------- CIFRADO DEL PADRÓN (AES-GCM, clave derivada con PBKDF2) ----------
+async function derivar(pass, salt){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:250000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+}
+async function cifrar(obj, pass){
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await derivar(pass, salt);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, new TextEncoder().encode(JSON.stringify(obj))));
+  return JSON.stringify({v:1, salt:b64(salt), iv:b64(iv), ct:b64(ct)});
+}
+async function descifrar(texto, pass){
+  const o = JSON.parse(texto);
+  const key = await derivar(pass, unb64(o.salt));
+  const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(o.iv)}, key, unb64(o.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+// ---------- GITHUB ----------
+let TOKEN = '', PASS = '';
+async function gh(url, opts={}){
+  const r = await fetch('https://api.github.com' + url, {...opts, cache:'no-store', headers:{'Authorization':'Bearer '+TOKEN,'Accept':'application/vnd.github+json', ...(opts.body?{'Content-Type':'application/json'}:{})}});
+  return r;
+}
+async function leerArchivo(path){
+  const r = await gh(`/repos/${OWNER}/${REPO}/contents/${path}?ref=${BRANCH}`);
+  if(r.status === 404) return null;
+  if(!r.ok) throw new Error('GitHub respondió ' + r.status + ' al leer ' + path);
+  const j = await r.json();
+  return {sha:j.sha, texto:new TextDecoder().decode(unb64(j.content))};
+}
+async function escribirArchivo(path, texto, mensaje){
+  // Se busca el sha actual justo antes de escribir, para no pisar con una versión vieja
+  const act = await gh(`/repos/${OWNER}/${REPO}/contents/${path}?ref=${BRANCH}`);
+  let sha; if(act.ok){ sha = (await act.json()).sha; } else if(act.status !== 404){ throw new Error('GitHub respondió ' + act.status + ' al leer ' + path); }
+  const r = await gh(`/repos/${OWNER}/${REPO}/contents/${path}`, {method:'PUT', body:JSON.stringify({message:mensaje, content:b64(new TextEncoder().encode(texto)), branch:BRANCH, ...(sha?{sha}:{})})});
+  if(!r.ok){
+    if(r.status === 403 || r.status === 404) throw new Error('El token no tiene permiso de escritura sobre el repositorio.');
+    throw new Error('GitHub respondió ' + r.status + ' al guardar ' + path);
+  }
+}
+
+// ---------- ESTADO ----------
+let padron = null;      // {version, alumnos:[{id,nombre,registro,dni,email,clases:[]}], legado:{hash:{clases_asistidas}}}
+let dirty = false;        // hay algo sin guardar
+let dirtyAsis = false, dirtyCrono = false;
+let crono = null;         // {items:[...]} — lo que muestra cronograma.html
+let archivos = [];        // archivos publicados en el sitio [{name,size}]
+let dirtyCasos = false, dirtyNotas = false;
+let casos = null;         // [{titulo, archivo, form}] — lo que muestra casos.html
+let abierto = -1;         // índice de la fecha que se está editando
+let claseSel = 1;
+
+function marcarCambio(que){ if(que === 'crono') dirtyCrono = true; else if(que === 'casos') dirtyCasos = true; else { dirtyAsis = true; if(que === 'notas') dirtyNotas = true; } dirty = true; $('saveBtn').disabled = false; $('saveState').textContent = 'Cambios sin guardar'; $('saveState').classList.add('dirty'); }
+// Cambios de nombre, registro o DNI: si hay notas cargadas hay que volver a cifrarlas, porque la clave sale de esos datos
+function marcarIdentidad(){ marcarCambio(padron.alumnos.some(a => a.notas && Object.keys(a.notas).length) ? 'notas' : undefined); }
+function aviso(texto, tipo){ const m=$('appMsg'); if(!texto){ m.classList.add('hidden'); return; } m.className = 'msg ' + (tipo||'info'); m.textContent = texto; }
+// La clase de hoy cuenta recién cuando termina (21 h), para no figurar como falta antes de dictarse
+function clasesHastaHoy(){ const h = hoyStr(), fin = new Date().getHours() >= 21; return SESIONES.filter(([n,f,ex]) => (f < h || (f === h && fin)) && !ex).map(([n]) => n); }
+function pctDe(a){
+  const tot = clasesHastaHoy(); if(!tot.length) return null;
+  return Math.round(a.clases.filter(c => tot.includes(c)).length / tot.length * 100);
+}
+function pill(a){
+  const p = pctDe(a); if(p === null) return '';
+  return `<span class="pill ${p>=75?'ok':p>=60?'warn':'danger'}">${p}%</span>`;
+}
+function ordenar(){ padron.alumnos.sort((a,b) => (!!a.sinNombre - !!b.sinNombre) || norm(a.nombre).localeCompare(norm(b.nombre))); }
+function nuevoId(){ return padron.alumnos.reduce((m,a) => Math.max(m,a.id), 0) + 1; }
+
+// Si el registro o DNI del alumno coincide con una entrada vieja sin nombre, se le suman esas clases
+async function absorberLegado(a){
+  for(const v of [a.registro, a.dni]){
+    if(!v) continue;
+    const h = await sha256hex(v + SALT);
+    const l = padron.legado && padron.legado[h];
+    if(l){ a.clases = Array.from(new Set([...a.clases, ...l.clases_asistidas])).sort((x,y)=>x-y); delete padron.legado[h]; }
+  }
+}
+async function construirPublico(){
+  const out = {};
+  for(const a of padron.alumnos){
+    const clases = [...a.clases].sort((x,y)=>x-y);
+    for(const v of [a.registro, a.dni]){ if(v) out[await sha256hex(v + SALT)] = {clases_asistidas: clases}; }
+    if(!a.dni && a.dniHash) out[a.dniHash] = {clases_asistidas: clases};
+  }
+  for(const [h,v] of Object.entries(padron.legado || {})){ if(!out[h]) out[h] = v; }
+  return out;
+}
+
+// ---------- ACCESO ----------
+function gateError(t){ const m=$('gateMsg'); if(!t){ m.classList.add('hidden'); return; } m.textContent = t; m.classList.remove('hidden'); }
+try{
+  const g = JSON.parse(localStorage.getItem('sa-admin') || 'null');
+  if(g){ $('tokenInput').value = g.t || ''; $('passInput').value = g.p || ''; $('rememberChk').checked = true; }
+}catch(e){}
+
+$('loginBtn').addEventListener('click', async () => {
+  gateError('');
+  TOKEN = $('tokenInput').value.trim(); PASS = $('passInput').value;
+  if(!TOKEN || !PASS){ gateError('Completá el token y la clave del padrón.'); return; }
+  $('loginBtn').disabled = true; $('loginBtn').textContent = 'Entrando…';
+  try{
+    const r = await gh(`/repos/${OWNER}/${REPO}`);
+    if(r.status === 401) throw new Error('El token no es válido o venció.');
+    if(!r.ok) throw new Error('El token no tiene acceso al repositorio del curso.');
+    const arch = await leerArchivo(ARCH_PADRON);
+    if(!arch){ $('loginForm').classList.add('hidden'); $('setupForm').classList.remove('hidden'); return; }
+    try{ padron = await descifrar(arch.texto, PASS); }
+    catch(e){ throw new Error('La clave del padrón no es correcta.'); }
+    recordar(); entrar();
+  }catch(e){ gateError(e.message || 'No se pudo entrar. Revisá la conexión.'); }
+  finally{ $('loginBtn').disabled = false; $('loginBtn').textContent = 'Entrar'; }
+});
+
+$('setupBtn').addEventListener('click', async () => {
+  gateError('');
+  if($('pass2Input').value !== PASS){ gateError('Las dos claves no coinciden.'); return; }
+  if(PASS.length < 8){ gateError('Usá una clave de al menos 8 caracteres.'); return; }
+  try{
+    $('setupBtn').disabled = true;
+    const pub = await leerArchivo(ARCH_PUBLICO);
+    padron = await padronDesdePublicado(pub ? JSON.parse(pub.texto) : {}, p => { $('setupBtn').textContent = `Preparando el padrón… ${p}%`; });
+  }catch(e){ gateError('No se pudo leer la asistencia publicada. Probá de nuevo.'); $('setupBtn').disabled = false; $('setupBtn').textContent = 'Crear padrón'; return; }
+  recordar(); entrar(); marcarCambio();
+  aviso(`Padrón creado con ${padron.alumnos.length} alumnos y su asistencia publicada, todavía sin nombres. En la pestaña Alumnos importá el listado de inscriptos (CSV); después importá el Excel del Forms y tocá "Guardar y publicar".`, 'info');
+});
+
+function recordar(){
+  try{
+    if($('rememberChk').checked) localStorage.setItem('sa-admin', JSON.stringify({t:TOKEN, p:PASS}));
+    else localStorage.removeItem('sa-admin');
+  }catch(e){}
+}
+function entrar(){
+  ordenar();
+  const h = hoyStr(); const pasadas = SESIONES.filter(s => s[1] <= h);
+  claseSel = pasadas.length ? pasadas[pasadas.length-1][0] : 1;
+  $('claseSel').innerHTML = SESIONES.map(([n,f,ex]) => `<option value="${n}">Clase ${n} · ${fechaCorta(f)}${ex?' · examen':''}</option>`).join('');
+  $('claseSel').value = claseSel;
+  $('gate').classList.add('hidden'); $('app').classList.remove('hidden');
+  renderAsis(); renderAlu();
+  cargarCrono(); cargarCasos(); cargarArchivos();
+  renderTablero(); cargarVistas();
+}
+$('logoutBtn').addEventListener('click', () => {
+  if(dirty && !confirm('Hay cambios sin guardar. ¿Salir igual?')) return;
+  dirty = false; location.reload();
+});
+window.addEventListener('beforeunload', e => { if(dirty){ e.preventDefault(); e.returnValue = ''; } });
+
+// ---------- PESTAÑAS ----------
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+  $('tab-asistencia').classList.toggle('hidden', t.dataset.tab !== 'asistencia');
+  $('tab-tablero').classList.toggle('hidden', t.dataset.tab !== 'tablero');
+  $('tab-seguimiento').classList.toggle('hidden', t.dataset.tab !== 'seguimiento');
+  $('tab-alumnos').classList.toggle('hidden', t.dataset.tab !== 'alumnos');
+  $('tab-cronograma').classList.toggle('hidden', t.dataset.tab !== 'cronograma');
+  $('tab-archivos').classList.toggle('hidden', t.dataset.tab !== 'archivos');
+  $('tab-casos').classList.toggle('hidden', t.dataset.tab !== 'casos');
+  $('tab-notas').classList.toggle('hidden', t.dataset.tab !== 'notas');
+  if(t.dataset.tab === 'tablero' || t.dataset.tab === 'seguimiento'){ renderTablero(); return; }
+  if(t.dataset.tab === 'notas'){ renderNotas(); return; }
+  if(t.dataset.tab === 'casos'){ renderCasos(); return; }
+  if(t.dataset.tab === 'cronograma'){ renderCrono(); return; }
+  if(t.dataset.tab === 'archivos'){ renderArch(); return; }
+  if(t.dataset.tab === 'alumnos') renderAlu(); else renderAsis();
+}));
+
+// ---------- ASISTENCIA ----------
+function coincide(a, q){ return !q || norm(a.nombre).includes(q) || a.registro.includes(q) || a.dni.includes(q); }
+function actualizarContador(){
+  const pres = padron.alumnos.filter(a => a.clases.includes(claseSel)).length;
+  const ses = SESIONES.find(s => s[0] === claseSel);
+  $('cntPres').textContent = pres;
+  $('cntTxt').textContent = `presentes de ${padron.alumnos.length} · Clase ${claseSel} (${fechaCorta(ses[1])})`;
+  $('cntNote').textContent = ses[2] ? 'Examen: no cuenta para el porcentaje' : '';
+}
+function renderAsis(){
+  actualizarContador();
+  const q = norm($('buscar').value.trim()), solo = $('soloAusentes').checked;
+  const filas = padron.alumnos.filter(a => coincide(a,q) && (!solo || !a.clases.includes(claseSel)));
+  $('listaAsis').innerHTML = filas.length ? filas.map(a => {
+    const p = a.clases.includes(claseSel);
+    return `<div class="row" data-id="${a.id}"><div class="who"><div class="name">${esc(a.nombre)}</div><div class="sub">${a.registro?'Reg. '+esc(a.registro):'Sin registro'}${a.dni?' · DNI '+esc(a.dni):''}</div></div>${pill(a)}<button type="button" class="tog ${p?'p':''}" aria-pressed="${p}">${p?'Presente':'Ausente'}</button></div>`;
+  }).join('') : '<div class="empty">No hay alumnos para mostrar.</div>';
+}
+$('listaAsis').addEventListener('click', e => {
+  const btn = e.target.closest('.tog'); if(!btn) return;
+  const row = btn.closest('.row'); const a = padron.alumnos.find(x => x.id === Number(row.dataset.id));
+  const i = a.clases.indexOf(claseSel);
+  if(i >= 0) a.clases.splice(i,1); else { a.clases.push(claseSel); a.clases.sort((x,y)=>x-y); }
+  const p = i < 0;
+  btn.classList.toggle('p', p); btn.textContent = p ? 'Presente' : 'Ausente'; btn.setAttribute('aria-pressed', p);
+  const old = row.querySelector('.pill'); if(old) old.outerHTML = pill(a);
+  actualizarContador(); marcarCambio();
+});
+$('claseSel').addEventListener('change', () => { claseSel = Number($('claseSel').value); renderAsis(); });
+$('buscar').addEventListener('input', renderAsis);
+$('soloAusentes').addEventListener('change', renderAsis);
+
+// ---------- IMPORTAR EXCEL DEL FORMS ----------
+$('importBtn').addEventListener('click', () => $('importInput').click());
+$('importInput').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+  try{
+    if(typeof XLSX === 'undefined') throw new Error('No se pudo cargar el lector de Excel. Revisá la conexión y recargá la página.');
+    const wb = XLSX.read(await f.arrayBuffer(), {type:'array'});
+    const filas = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {raw:true, defval:''});
+    if(!filas.length) throw new Error('El Excel está vacío.');
+    const cols = Object.keys(filas[0]);
+    const col = fn => cols.find(c => fn(norm(c).trim()));
+    const cInicio = col(c => c.includes('inicio')), cMail = col(c => c.includes('correo')), cNomOf = col(c => c === 'nombre'),
+          cNom = col(c => c.includes('nombre y apellido')), cDni = col(c => c === 'dni' || c.includes('registro'));
+    if(!cInicio || !cDni) throw new Error('No encuentro las columnas "Hora de inicio" y "DNI". ¿Es el Excel exportado del Forms de asistencia?');
+    const porFecha = Object.fromEntries(SESIONES.map(([n,f]) => [f,n]));
+    // Paso 1: leer las filas y ver a qué cuenta pertenece cada N° de registro tipeado (la que más veces lo usó)
+    const regs = [], usoReg = {}, dnisCuenta = new Set();
+    for(const r of filas){
+      let mail = String(r[cMail] || '').trim().toLowerCase();
+      const docente = CORREOS_DOCENTES.includes(mail);
+      const m = docente ? null : mail.match(/^\d\d[a-z]{2}(\d{7,8})@/);
+      const x = {clase: porFecha[fechaDeCelda(r[cInicio])], mail: docente ? '' : mail, docente, dniCuenta: m ? m[1] : '',
+                 tipeado: soloDig(r[cDni]), nomTip: String(r[cNom] || '').trim(), nomOf: docente ? '' : String(r[cNomOf] || '').trim()};
+      regs.push(x);
+      if(x.dniCuenta){ dnisCuenta.add(x.dniCuenta); if(x.tipeado.length === 6){ (usoReg[x.tipeado] ||= {})[x.dniCuenta] = (usoReg[x.tipeado][x.dniCuenta] || 0) + 1; } }
+    }
+    const duenoReg = {};
+    for(const [reg, usos] of Object.entries(usoReg)) duenoReg[reg] = Object.entries(usos).sort((a,b) => b[1]-a[1])[0][0];
+    for(const a of padron.alumnos){ if(a.registro && a.dni) duenoReg[a.registro] = a.dni; }
+
+    // Paso 2: cargar. Un registro hecho desde la cuenta de otro alumno no se carga: queda informado para revisarlo.
+    let nuevasMarcas = 0, nuevos = 0, sinClase = 0, identificados = 0; const clasesTocadas = new Set(), ajenos = [];
+    for(const x of regs){
+      if(!x.clase){ sinClase++; continue; }
+      const t = x.tipeado;
+      let dni = x.dniCuenta || (t.length >= 7 ? t : ''), reg = t.length === 6 ? t : '';
+      if(!dni && !reg) continue;
+      let a = dni ? padron.alumnos.find(y => y.dni === dni) : null;
+      if(!a && dni){ const hx = await sha256hex(dni + SALT); a = padron.alumnos.find(y => !y.dni && y.dniHash === hx); }
+      if(x.dniCuenta){
+        const deOtro = (reg && duenoReg[reg] && duenoReg[reg] !== x.dniCuenta) ||
+                       (reg && a && a.registro && a.registro !== reg && padron.alumnos.some(y => y !== a && y.registro === reg)) ||
+                       (t.length >= 7 && t !== x.dniCuenta && (dnisCuenta.has(t) || padron.alumnos.some(y => y.dni === t)));
+        if(deOtro){ ajenos.push(`clase ${x.clase}: desde la cuenta de ${titulo(x.nomOf)} a nombre de ${titulo(x.nomTip)}`); continue; }
+      }
+      if(!a && reg) a = padron.alumnos.find(y => !y.dni && !y.dniHash && y.registro === reg);
+      const nombreFila = titulo(x.nomOf && !x.nomOf.includes('@') ? x.nomOf : x.nomTip);
+      if(!a){
+        a = {id:nuevoId(), nombre:nombreFila, registro:'', dni:'', email:'', clases:[]};
+        padron.alumnos.push(a); nuevos++;
+      } else if(a.sinNombre){ a.nombre = nombreFila; delete a.sinNombre; identificados++; }
+      if(!a.dni && dni) a.dni = dni;
+      if(!a.registro && reg) a.registro = reg;
+      if(!a.email && x.mail) a.email = x.mail;
+      await absorberLegado(a);
+      if(!a.clases.includes(x.clase)){ a.clases.push(x.clase); a.clases.sort((p,q)=>p-q); nuevasMarcas++; clasesTocadas.add(x.clase); }
+    }
+    ordenar(); renderAsis(); renderAlu();
+    if(nuevasMarcas || nuevos || identificados) marcarCambio();
+    aviso(`Excel importado: ${nuevasMarcas} presentes nuevos` + (clasesTocadas.size ? ` en las clases ${[...clasesTocadas].sort((x,y)=>x-y).join(', ')}` : '') + `, ${nuevos} alumnos nuevos` + (identificados ? `, ${identificados} alumnos del padrón identificados con nombre` : '') + '.' + (sinClase ? ` ${sinClase} registros quedaron afuera por tener una fecha sin clase.` : '') + ' Lo que ya estaba cargado no se modificó.' + (ajenos.length ? ` Atención: ${ajenos.length} registro(s) hecho(s) desde la cuenta de otro alumno no se cargaron (${ajenos.join('; ')}). Si corresponde, tildalos a mano.` : ''), ajenos.length ? 'info' : 'ok');
+  }catch(err){ aviso(err.message || 'No se pudo leer el Excel.', 'error'); }
+});
+function fechaDeCelda(v){
+  if(typeof v === 'number') return new Date(Math.round((v - 25569) * 86400000)).toISOString().slice(0,10);
+  const s = String(v).trim(); let m;
+  if((m = s.match(/^(\d{4})-(\d{2})-(\d{2})/))) return `${m[1]}-${m[2]}-${m[3]}`;
+  if((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/))) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  return '';
+}
+
+// ---------- ALUMNOS ----------
+function renderAlu(){
+  const q = norm($('buscar2').value.trim());
+  const filas = padron.alumnos.filter(a => coincide(a,q));
+  const sn = padron.alumnos.filter(a => a.sinNombre).length;
+  $('totAlumnos').textContent = `${padron.alumnos.length} alumnos` + (sn ? ` · ${sn} sin nombre (al final de la lista)` : '');
+  $('listaAlu').innerHTML = filas.length ? filas.map(a =>
+    `<div class="row" data-id="${a.id}"><div class="who"><div class="name">${esc(a.nombre)}</div><div class="sub">${a.registro?'Reg. '+esc(a.registro):'Sin registro'}${a.dni?' · DNI '+esc(a.dni):' · Sin DNI'} · ${a.clases.length} clases</div></div>${pill(a)}<button type="button" class="mini ed">Editar</button><button type="button" class="mini del">Quitar</button></div>`
+  ).join('') : '<div class="empty">No hay alumnos para mostrar.</div>';
+}
+$('buscar2').addEventListener('input', renderAlu);
+function duplicado(reg, dni, salvoId){
+  return padron.alumnos.find(x => x.id !== salvoId && ((reg && x.registro === reg) || (dni && x.dni === dni)));
+}
+$('addBtn').addEventListener('click', async () => {
+  const nombre = $('nNombre').value.trim(), reg = soloDig($('nReg').value), dni = soloDig($('nDni').value);
+  if(nombre.length < 3){ aviso('Ingresá el nombre y apellido.', 'error'); return; }
+  if(!reg && !dni){ aviso('Ingresá el N° de registro o el DNI: sin alguno de los dos el alumno no puede consultar su asistencia.', 'error'); return; }
+  if(reg && reg.length !== 6){ aviso('El N° de registro tiene 6 dígitos.', 'error'); return; }
+  const d = duplicado(reg, dni, -1);
+  if(d){ aviso(`Ya hay un alumno con ese registro o DNI: ${d.nombre}.`, 'error'); return; }
+  const a = {id:nuevoId(), nombre, registro:reg, dni, email:'', clases:[]};
+  await absorberLegado(a);
+  padron.alumnos.push(a); ordenar();
+  $('nNombre').value = $('nReg').value = $('nDni').value = '';
+  marcarIdentidad(); renderAlu();
+  aviso(`${nombre} agregado` + (a.clases.length ? `, con ${a.clases.length} clases que ya tenía registradas.` : '.'), 'ok');
+});
+$('listaAlu').addEventListener('click', async e => {
+  const row = e.target.closest('.row'); if(!row) return;
+  const a = padron.alumnos.find(x => x.id === Number(row.dataset.id));
+  if(e.target.classList.contains('del')){
+    if(!confirm(`¿Quitar a ${a.nombre} del padrón? Se pierde su asistencia cargada.`)) return;
+    padron.alumnos = padron.alumnos.filter(x => x !== a); marcarIdentidad(); renderAlu();
+  }
+  if(e.target.classList.contains('ed')){
+    const nombre = prompt('Nombre y apellido', a.nombre); if(nombre === null) return;
+    const reg = prompt('N° de registro (6 dígitos)', a.registro); if(reg === null) return;
+    const dni = prompt('DNI', a.dni); if(dni === null) return;
+    const mail = prompt('Correo (para escribirle desde el Tablero)', a.email || ''); if(mail === null) return;
+    const m = mail.trim().toLowerCase();
+    if(m && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){ aviso('No se guardó: el correo no parece válido.', 'error'); return; }
+    const r = soloDig(reg), d = soloDig(dni);
+    if(nombre.trim().length < 3 || (r && r.length !== 6) || (!r && !d)){ aviso('No se guardó: revisá el nombre, que el registro tenga 6 dígitos y que haya registro o DNI.', 'error'); return; }
+    const dup = duplicado(r, d, a.id);
+    if(dup){ aviso(`Ya hay otro alumno con ese registro o DNI: ${dup.nombre}.`, 'error'); return; }
+    if(nombre.trim() !== a.nombre) delete a.sinNombre;
+    a.nombre = nombre.trim(); a.registro = r; a.dni = d; a.email = m;
+    await absorberLegado(a); ordenar(); marcarIdentidad(); renderAlu(); aviso('');
+  }
+});
+
+// ---------- IMPORTAR LISTADO DE INSCRIPTOS (CSV: Registro;Documento;Apellido y nombre) ----------
+$('listadoBtn').addEventListener('click', () => $('listadoInput').click());
+$('listadoInput').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+  try{
+    const buf = await f.arrayBuffer(); let txt;
+    try{ txt = new TextDecoder('utf-8', {fatal:true}).decode(buf); }catch(_){ txt = new TextDecoder('windows-1252').decode(buf); }
+    const lineas = txt.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/).filter(l => l.trim());
+    if(lineas.length < 2) throw new Error('El archivo está vacío.');
+    const sep = (lineas[0].match(/;/g) || []).length >= (lineas[0].match(/,/g) || []).length ? ';' : ',';
+    const cab = lineas[0].split(sep).map(c => norm(c).trim());
+    const iReg = cab.findIndex(c => c.includes('registro')), iDni = cab.findIndex(c => c.includes('documento') || c === 'dni'), iNom = cab.findIndex(c => c.includes('nombre'));
+    if(iReg < 0 || iNom < 0) throw new Error('No encuentro las columnas "Registro" y "Apellido y nombre" en el archivo.');
+    let completados = 0, agregados = 0;
+    for(const l of lineas.slice(1)){
+      const c = l.split(sep); const reg = soloDig(c[iReg]), dni = iDni >= 0 ? soloDig(c[iDni]) : '', nombre = titulo(String(c[iNom] || '').replace(/\s+/g, ' '));
+      if(!reg && !dni) continue;
+      let a = (reg && padron.alumnos.find(y => y.registro === reg)) || (dni && padron.alumnos.find(y => y.dni === dni));
+      if(!a && dni){ const hx = await sha256hex(dni + SALT); a = padron.alumnos.find(y => !y.dni && y.dniHash === hx); }
+      if(!a){ a = {id:nuevoId(), nombre:'', registro:'', dni:'', email:'', clases:[]}; padron.alumnos.push(a); agregados++; } else completados++;
+      if(nombre) a.nombre = nombre;
+      delete a.sinNombre;
+      if(reg) a.registro = reg;
+      if(dni) a.dni = dni;
+      await absorberLegado(a);
+    }
+    ordenar(); marcarIdentidad(); renderAlu(); renderAsis();
+    aviso(`Listado importado: ${completados} alumnos completados con nombre, registro y DNI, ${agregados} agregados. La asistencia cargada no se modificó.`, 'ok');
+  }catch(err){ aviso(err.message || 'No se pudo leer el listado.', 'error'); }
+});
+
+// ---------- NOTAS ----------
+const INST = [['p1','1er. P.'],['p2','2do. P.'],['rec','Recup.'],['final','Final']];
+const INST_LARGO = {p1:'1er. Parcial', p2:'2do. Parcial', rec:'Recuperatorio', final:'Final'};
+function apN(x){ return typeof x === 'number' && x >= NOTA_MIN; }
+// Reglas: se aprueba con 4; promociona con los dos aprobados y suma 13 o más; se recupera un solo parcial.
+// Ausente + aprobado que no se presenta al recuperatorio queda Ausente.
+// Los dos aprobados sin llegar a 13: puede recuperar el parcial de menor nota para levantar la suma.
+function situacion(n){
+  n = n || {}; const p1 = n.p1 ?? null, p2 = n.p2 ?? null, rec = n.rec ?? null;
+  if(p1 === null && p2 === null) return null;
+  if(p1 === null || p2 === null) return 'En curso';
+  const a1 = apN(p1), a2 = apN(p2);
+  if(a1 && a2){
+    // Los dos aprobados sin llegar a la suma: puede recuperar el de menor nota para levantar (solo cuenta si mejora)
+    const menor = Math.min(p1, p2), mayor = Math.max(p1, p2), mejor = (typeof rec === 'number' && rec > menor) ? rec : menor;
+    return mayor + mejor >= SUMA_PROMO ? 'Promociona' : 'A final';
+  }
+  if(!a1 && !a2) return (p1 === 'A' && p2 === 'A') ? 'Ausente' : 'Insuficiente';
+  const malo = a1 ? p2 : p1, bueno = a1 ? p1 : p2;
+  if(rec === null) return 'A recuperatorio';
+  if(rec === 'A') return malo === 'A' ? 'Ausente' : 'Insuficiente';
+  if(apN(rec)) return bueno + rec >= SUMA_PROMO ? 'Promociona' : 'A final';
+  return 'Insuficiente';
+}
+function pillSit(a){
+  const st = situacion(a.notas); if(!st) return '<span class="sub">Sin notas</span>';
+  const cls = st === 'Promociona' ? 'ok' : (st === 'A final' || st === 'A recuperatorio') ? 'warn' : st === 'En curso' ? 'neutral' : 'danger';
+  let txt = st;
+  if(st === 'En curso'){   // se aclara cómo viene: un ausente no es un desaprobado
+    const n = a.notas, v = (n.p1 ?? null) !== null ? n.p1 : n.p2, cual = (n.p1 ?? null) !== null ? '1ro.' : '2do.';
+    txt = `${cual} ${apN(v) ? 'aprobado' : v === 'A' ? 'ausente' : 'desaprobado'}`;
+  }
+  return `<span class="pill ${cls}">${txt}</span>`;
+}
+function leerNota(v){
+  if(v === null || v === undefined) return null;
+  if(typeof v === 'number') return (v >= 1 && v <= 10) ? v : undefined;
+  const t = String(v).trim(); if(t === '') return null;
+  if(/^a(usente)?$/i.test(t)) return 'A';
+  const x = Number(t.replace(',', '.')); return (isFinite(x) && x >= 1 && x <= 10) ? x : undefined;
+}
+function renderResumenNotas(){
+  const lineas = INST.map(([k]) => {
+    const vs = padron.alumnos.map(a => (a.notas || {})[k] ?? null), con = vs.filter(v => v !== null);
+    if(!con.length) return null;
+    const nums = con.filter(v => typeof v === 'number'), ap = nums.filter(apN).length;
+    return `<b style="color:var(--gold)">${INST_LARGO[k]}</b> · ${con.length} cargadas · ${ap} aprobados · ${nums.length - ap} desaprobados · ${con.length - nums.length} ausentes · ${vs.length - con.length} sin cargar`;
+  }).filter(Boolean);
+  const sit = {}; padron.alumnos.forEach(a => { const st = situacion(a.notas); if(st) sit[st] = (sit[st] || 0) + 1; });
+  const orden = ['Promociona','A final','A recuperatorio','Insuficiente','Ausente','En curso'].filter(k => sit[k]).map(k => `${sit[k]} ${k.toLowerCase()}`);
+  $('notasResumen').innerHTML = lineas.length ? lineas.join('<br>') + (orden.length ? `<br><b style="color:var(--gold)">Situación</b> · ${orden.join(' · ')}` : '') : 'Todavía no hay notas cargadas.';
+}
+function renderNotas(){
+  renderResumenNotas();
+  const q = norm($('buscar3').value.trim());
+  const filas = padron.alumnos.filter(a => coincide(a,q));
+  $('listaNotas').innerHTML = filas.length ? filas.map(a => {
+    const n = a.notas || {};
+    return `<div class="nrow" data-id="${a.id}"><div class="who"><div class="name">${esc(a.nombre)}</div><div class="sub">${a.registro?'Reg. '+esc(a.registro):'Sin registro'}${a.dni?' · DNI '+esc(a.dni):' · Sin DNI'}</div></div>
+      <div class="nin">${INST.map(([k,l]) => { const v = n[k] ?? ''; return `<div><label>${l}</label><input data-k="${k}" value="${esc(v)}" inputmode="decimal" autocomplete="off" aria-label="${INST_LARGO[k]} de ${esc(a.nombre)}" class="${v !== '' && !apN(v) ? 'mal' : ''}"></div>`; }).join('')}</div>
+      <div class="sit">${pillSit(a)}</div></div>`;
+  }).join('') : '<div class="empty">No hay alumnos para mostrar.</div>';
+}
+$('buscar3').addEventListener('input', renderNotas);
+$('listaNotas').addEventListener('change', e => {
+  const k = e.target.dataset.k; if(!k) return;
+  const row = e.target.closest('.nrow'), a = padron.alumnos.find(x => x.id === Number(row.dataset.id));
+  const v = leerNota(e.target.value);
+  if(v === undefined){ aviso('Nota no válida: ingresá un número de 1 a 10, o A si estuvo ausente.', 'error'); e.target.value = (a.notas || {})[k] ?? ''; return; }
+  a.notas = a.notas || {}; if(v === null) delete a.notas[k]; else a.notas[k] = v;
+  e.target.value = v ?? ''; e.target.classList.toggle('mal', v !== null && !apN(v));
+  row.querySelector('.sit').innerHTML = pillSit(a); renderResumenNotas(); aviso(''); marcarCambio('notas');
+});
+$('vaciosBtn').addEventListener('click', () => {
+  const k = $('vaciosSel').value; const vacios = padron.alumnos.filter(a => ((a.notas || {})[k] ?? null) === null);
+  if(!vacios.length){ aviso(`No hay alumnos sin nota en ${INST_LARGO[k]}.`, 'info'); return; }
+  if(!confirm(`¿Marcar como ausentes a los ${vacios.length} alumnos sin nota en ${INST_LARGO[k]}?`)) return;
+  vacios.forEach(a => { a.notas = a.notas || {}; a.notas[k] = 'A'; });
+  marcarCambio('notas'); renderNotas(); aviso(`${vacios.length} alumnos marcados como ausentes en ${INST_LARGO[k]}.`, 'ok');
+});
+$('notasImpBtn').addEventListener('click', () => $('notasImpInput').click());
+$('notasImpInput').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+  try{
+    if(typeof XLSX === 'undefined') throw new Error('No se pudo cargar el lector de Excel. Revisá la conexión y recargá la página.');
+    const wb = XLSX.read(await f.arrayBuffer(), {type:'array'});
+    const hoja = wb.SheetNames.find(x => norm(x) === 'notas') || wb.SheetNames[0];
+    const filas = XLSX.utils.sheet_to_json(wb.Sheets[hoja], {raw:true, defval:''});
+    if(!filas.length) throw new Error('La planilla está vacía.');
+    const cols = Object.keys(filas[0]); const col = fn => cols.find(c => fn(norm(c).trim()));
+    const cReg = col(c => c.includes('registro')), cDni = col(c => c.includes('documento') || c === 'dni');
+    const cN = {p1: col(c => c.startsWith('1er') && c.includes('parcial')), p2: col(c => c.startsWith('2do') && c.includes('parcial')), rec: col(c => c.startsWith('recuperatorio')), final: col(c => c === 'final')};
+    if(!cReg && !cDni) throw new Error('No encuentro la columna "Registro" ni "Documento" en la planilla.');
+    if(!cN.p1 && !cN.p2 && !cN.rec && !cN.final) throw new Error('No encuentro columnas de notas (1er. Parcial, 2do. Parcial, Recuperatorio, Final).');
+    // Casilleros de la hoja Reglas: "celdas vacías = ausente" por instancia
+    const vacioAusente = {};
+    const hojaReglas = wb.SheetNames.find(x => norm(x) === 'reglas');
+    if(hojaReglas){
+      const rr = XLSX.utils.sheet_to_json(wb.Sheets[hojaReglas], {header:1, defval:''});
+      const i0 = rr.findIndex(r => r.some(c => norm(c).includes('celdas vacias')));
+      if(i0 >= 0) for(const r of rr.slice(i0+1, i0+7)){
+        const celdas = r.map(c => norm(c).trim()).filter(c => c);
+        const k = celdas[0] === '1er. parcial' ? 'p1' : celdas[0] === '2do. parcial' ? 'p2' : celdas[0] === 'recuperatorio' ? 'rec' : celdas[0] === 'final' ? 'final' : null;
+        if(k && celdas[1] === 'si') vacioAusente[k] = true;
+      }
+    }
+    let cargadas = 0, invalidas = [], desconocidos = [], porVacio = 0;
+    for(const r of filas){
+      const reg = cReg ? soloDig(r[cReg]) : '', dni = cDni ? soloDig(r[cDni]) : '';
+      if(!reg && !dni) continue;
+      const a = padron.alumnos.find(y => (reg && y.registro === reg) || (dni && y.dni === dni));
+      if(!a){ if(Object.values(cN).some(c => c && String(r[c]).trim() !== '')) desconocidos.push(reg || dni); continue; }
+      for(const [k,c] of Object.entries(cN)){
+        if(!c) continue; const v = leerNota(r[c]);
+        if(v === undefined){ invalidas.push(`${a.nombre} (${INST_LARGO[k]}: ${r[c]})`); continue; }
+        if(v === null){                                // una celda vacía no borra lo ya cargado…
+          if(vacioAusente[k] && ((a.notas || {})[k] ?? null) === null){ a.notas = a.notas || {}; a.notas[k] = 'A'; cargadas++; porVacio++; }   // …salvo que el casillero diga que cuenta como ausente
+          continue;
+        }
+        a.notas = a.notas || {}; if(a.notas[k] !== v){ a.notas[k] = v; cargadas++; }
+      }
+    }
+    if(cargadas) marcarCambio('notas');
+    renderNotas();
+    aviso(`Planilla importada: ${cargadas} notas cargadas o actualizadas` + (porVacio ? `, de las cuales ${porVacio} son vacíos tomados como ausente por el casillero de la planilla.` : '.') + (invalidas.length ? ` No se cargaron ${invalidas.length} valores no válidos: ${invalidas.slice(0,5).join('; ')}.` : '') + (desconocidos.length ? ` ${desconocidos.length} filas no coinciden con ningún alumno del padrón (${desconocidos.slice(0,5).join(', ')}).` : '') + ' Las celdas vacías no borran lo ya cargado.', (invalidas.length || desconocidos.length) ? 'info' : 'ok');
+  }catch(err){ aviso(err.message || 'No se pudo leer la planilla.', 'error'); }
+});
+// Cada alumno queda cifrado con una clave que sale de su registro + DNI: sin los dos datos no se puede leer.
+const NOTAS_ITER = 200000;
+async function claveNotas(registro, dni){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(registro + '|' + dni), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2', salt:new TextEncoder().encode(SALT + '|notas'), iterations:NOTAS_ITER, hash:'SHA-256'}, base, 512));
+  const id = Array.from(bits.subarray(0,32)).map(b => b.toString(16).padStart(2,'0')).join('');
+  const key = await crypto.subtle.importKey('raw', bits.subarray(32), 'AES-GCM', false, ['encrypt']);
+  return {id, key};
+}
+async function construirNotas(progreso){
+  const out = {}; const lista = padron.alumnos.filter(a => a.registro && a.dni);
+  for(let i = 0; i < lista.length; i++){
+    const a = lista[i], {id, key} = await claveNotas(a.registro, a.dni), iv = crypto.getRandomValues(new Uint8Array(12));
+    const n = a.notas || {}; const claro = {p1:n.p1 ?? null, p2:n.p2 ?? null, rec:n.rec ?? null, final:n.final ?? null};
+    const ct = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, new TextEncoder().encode(JSON.stringify(claro))));
+    out[id] = {iv:b64(iv), ct:b64(ct)};
+    if(i % 5 === 0) progreso(Math.round(i / lista.length * 100));
+  }
+  return {v:1, iter:NOTAS_ITER, alumnos:out};
+}
+
+// ---------- TABLERO ----------
+const C_OK = '#2E7D6E', C_WARN = '#B7791F', C_BAD = '#C0392B', C_AUS = '#8B97A8', C_NONE = '#D5DEE8';
+const PARCIAL1 = 11;   // n° de sesión del 1er. parcial
+// Sesión de cada instancia de evaluación: la relación con la asistencia usa las clases del tramo anterior
+const EXAMEN_DE = {p1:11, p2:25, rec:27, final:28};   // según el cronograma: 24/09, 16/11, 26/11 y 03/12
+const NOMBRE_INST = {p1:'1er. parcial', p2:'2do. parcial', rec:'recuperatorio', final:'final'};
+let instTab = null, instElegida = false;   // instancia del Tablero: la última con notas, salvo que se elija otra
+function clasesPrevias(k){
+  const hasta = EXAMEN_DE[k], desde = k === 'p2' ? EXAMEN_DE.p1 : 0;
+  return SESIONES.filter(([n,f,ex]) => n > desde && n < hasta && !ex).map(([n]) => n);
+}
+function pctSobre(a, clases){ return clases.length ? a.clases.filter(c => clases.includes(c)).length / clases.length * 100 : null; }
+function fmt(n, d = 0){ return n === null || isNaN(n) ? '–' : n.toFixed(d).replace('.', ','); }
+const FIRMA = 'Saludos,\nSofía Caraballo\nSistemas Administrativos · Cátedra Saravia';
+const PLANTILLAS = {
+  aprobo: {asunto:'Sistemas Administrativos · ¿Todo bien?', cuerpo:`Hola, ¿cómo estás?\n\nTe escribo porque venías muy bien en Sistemas Administrativos, aprobaste el 1er. parcial, y en las últimas clases no te vimos. Quería saber si está todo bien.\n\nLas clases que vienen son clave para el 2do. parcial y para que puedas promocionar, así que me encantaría que retomes. Si tuviste algún inconveniente, escribime y lo vemos.\n\n${FIRMA}`},
+  desap: {asunto:'Sistemas Administrativos · Todavía estás a tiempo', cuerpo:`Hola, ¿cómo estás?\n\nTe escribo porque te estuvimos extrañando en las últimas clases de Sistemas Administrativos. Sé que el resultado del 1er. parcial no fue el que esperabas, pero quiero que sepas que todavía estás a tiempo: si aprobás el 2do. parcial, podés rendir el recuperatorio del 1ro. y seguir en carrera.\n\nLas clases que vienen son muy importantes para el 2do. parcial, así que te espero. Si te está costando algún tema o tenés alguna dificultad para venir, escribime y lo vemos juntos.\n\nEn la página de la materia podés consultar tu situación y bajar el material de cada clase.\n\n${FIRMA}`},
+  aus: {asunto:'Sistemas Administrativos · ¿Seguís cursando?', cuerpo:`Hola, ¿cómo estás?\n\nTe escribo porque no te vimos en el 1er. parcial ni en las últimas clases de Sistemas Administrativos, y quería saber si seguís cursando la materia.\n\nSi querés continuar, todavía hay camino: si aprobás el 2do. parcial, podés rendir el recuperatorio del 1ro. Para eso es importante que retomes las clases cuanto antes.\n\nSi tuviste algún problema o decidiste no seguir este cuatrimestre, también me sirve saberlo. Cualquier cosa, escribime.\n\n${FIRMA}`},
+  limite: {asunto:'Sistemas Administrativos · Tu asistencia', cuerpo:`Hola, ¿cómo estás?\n\nTe escribo para avisarte que estás cerca del mínimo de asistencia de Sistemas Administrativos (75% de las clases). Con las faltas que tenés, te queda muy poco margen para faltar en lo que resta del cuatrimestre.\n\nPodés ver tu porcentaje y las clases que no tenés registradas en la página de la materia, en "Mi situación académica". Si viniste a alguna clase y no figura, avisame así lo corrijo.\n\n${FIRMA}`},
+  nollega: {asunto:'Sistemas Administrativos · Tu asistencia', cuerpo:`Hola, ¿cómo estás?\n\nTe escribo por tu asistencia en Sistemas Administrativos. Con las faltas que tenés, aunque vengas a todas las clases que quedan no llegarías al 75% de asistencia.\n\nPodés ver tu porcentaje y las clases que no tenés registradas en la página de la materia, en "Mi situación académica". Si viniste a alguna clase y no figura, avisame así lo corrijo. Y si querés, lo charlamos en la próxima clase.\n\n${FIRMA}`}
+};
+function plantilla(k){ return (padron.plantillas || {})[k] || PLANTILLAS[k]; }
+let redactando = null;   // grupo cuyo mail se está escribiendo
+function enlacesMail(bcc, asunto, cuerpo){
+  const e = encodeURIComponent, b = bcc.join(',');
+  return {
+    gmail: `https://mail.google.com/mail/?view=cm&fs=1&bcc=${e(b)}&su=${e(asunto)}&body=${e(cuerpo)}`,
+    outlook: `https://outlook.office.com/mail/deeplink/compose?bcc=${e(b)}&subject=${e(asunto)}&body=${e(cuerpo)}`,
+    mailto: `mailto:?bcc=${e(b)}&subject=${e(asunto)}&body=${e(cuerpo)}`
+  };
+}
+function renderTablero(){
+  if(!padron) return;
+  const A = padron.alumnos, N = A.length, dict = clasesHastaHoy();
+  const pcts = A.map(a => pctSobre(a, dict));
+  const prom = pcts.length ? pcts.reduce((x,y) => x + y, 0) / pcts.length : null;
+  const bajo = A.filter((a,i) => pcts[i] < 75), ult3 = dict.slice(-3);
+  const aband = A.filter(a => ult3.length === 3 && !ult3.some(c => a.clases.includes(c)));
+  // Instancia a mostrar: la elegida, o la última que tenga notas cargadas
+  const conNotas = ['p1','p2','rec','final'].filter(k => A.some(a => ((a.notas || {})[k] ?? null) !== null));
+  if(!instElegida || !conNotas.includes(instTab)) instTab = conNotas.length ? conNotas[conNotas.length - 1] : 'p1';
+  const sel = $('instSel');
+  sel.innerHTML = (conNotas.length ? conNotas : ['p1']).map(k => `<option value="${k}" ${k === instTab ? 'selected' : ''}>${INST_LARGO[k]}</option>`).join('');
+  sel.onchange = () => { instTab = sel.value; instElegida = true; renderTablero(); };
+  const nomInstTab = NOMBRE_INST[instTab];
+  $('titNotas').textContent = nomInstTab.charAt(0).toUpperCase() + nomInstTab.slice(1);
+  const p1 = A.map(a => (a.notas || {})[instTab] ?? null), rind = p1.filter(v => typeof v === 'number'), apr = rind.filter(apN).length;
+  const kpi = (l, v, s, alerta) => `<div class="kpi${alerta ? ' alerta' : ''}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  $('kpis').innerHTML =
+    kpi('Asistencia promedio', fmt(prom) + '%', `${dict.length} clases dictadas, ${N} alumnos`) +
+    kpi('Debajo del 75%', bajo.length, `de ${N} alumnos (${fmt(bajo.length / N * 100)}%)`, bajo.length > 0) +
+    kpi('Aprobaron el ' + nomInstTab, rind.length ? fmt(apr / rind.length * 100) + '%' : '–', rind.length ? `${apr} de ${rind.length} que rindieron` : 'Sin notas cargadas') +
+    kpi('Sin venir a las últimas 3 clases', aband.length, ult3.length === 3 ? `clases ${ult3.join(', ')}: posible abandono` : 'Hacen falta 3 clases dictadas', aband.length > 0);
+
+  // Para contactar
+  const total = SESIONES.filter(s => !s[2]).map(s => s[0]), restan = total.filter(c => !dict.includes(c)).length, minimo = Math.ceil(total.length * 0.75);
+  const ult2 = dict.slice(-2), instUlt = A.some(a => ((a.notas || {}).p2 ?? null) !== null) ? 'p2' : 'p1', nomInst = instUlt === 'p2' ? '2do. parcial' : '1er. parcial';
+  const grupos_c = [
+    {k:'aprobo', t:`Aprobó el ${nomInst} y dejó de venir`, por:'Puede ser algo puntual: vale la pena preguntarle.', l:[]},
+    {k:'desap', t:`Desaprobó el ${nomInst} y dejó de venir`, por:'Todavía puede aprobar el otro parcial y recuperar este.', l:[]},
+    {k:'aus', t:`Estuvo ausente en el ${nomInst} y dejó de venir`, por:'Vino a algunas clases y después no volvió.', l:[]},
+    {k:'limite', t:'Al límite de la asistencia', por:`Pueden faltar a 2 clases más como máximo para llegar al 75% (${minimo} de ${total.length} clases).`, l:[]},
+    {k:'nollega', t:'Ya no llegan al 75% aunque vengan a todas', por:`Siguen viniendo, pero con las ${restan} clases que quedan no alcanzan las ${minimo}.`, l:[]}];
+  let nunca = 0;
+  A.forEach(a => {
+    const vino = a.clases.filter(c => dict.includes(c)); if(!vino.length){ nunca++; return; }
+    const nota = (a.notas || {})[instUlt] ?? null, dejo = ult2.length === 2 && !ult2.some(c => vino.includes(c)), margen = vino.length + restan - minimo;
+    const det = `${nota === null ? '' : nota === 'A' ? 'Ausente en el parcial · ' : 'Sacó ' + fmt(nota, Number.isInteger(nota) ? 0 : 1) + ' · '}vino a ${vino.length} de ${dict.length} clases · última: clase ${Math.max(...vino)}`;
+    const g = dejo ? (typeof nota === 'number' ? (apN(nota) ? 'aprobo' : 'desap') : 'aus') : margen < 0 ? 'nollega' : margen <= 2 ? 'limite' : null;
+    if(!g) return;
+    const extra = g === 'limite' ? (margen === 0 ? ' · no puede faltar a ninguna más' : ` · puede faltar a ${margen} más`) : '';
+    grupos_c.find(x => x.k === g).l.push({a, det: det + extra});
+  });
+  const conAlgo = grupos_c.filter(g => g.l.length);
+  $('contactos').innerHTML = (conAlgo.length ? conAlgo.map(g => `<div class="contacto"><div class="cab"><b>${g.t}</b><span class="n">${g.l.length}</span><span class="por">${g.por}</span><button type="button" class="mini" data-escribir="${g.k}">${redactando === g.k ? 'Cerrar mail' : 'Escribir mail'}</button><button type="button" class="mini" data-copiar="${g.k}">Copiar correos</button></div>
+      ${redactando === g.k ? redactor(g) : ''}
+      <ul>${g.l.map(x => `<li>${esc(x.a.nombre)}<small>${x.det}${x.a.email ? '' : ' · sin correo cargado'}</small></li>`).join('')}</ul></div>`).join('') : '<p class="nota">No hay alumnos para contactar por ahora.</p>')
+    + (nunca ? `<p class="nota" style="margin-top:12px">Además, ${nunca} inscriptos no vinieron a ninguna clase; no se listan porque probablemente no están cursando.</p>` : '');
+  function redactor(g){
+    const p = plantilla(g.k), mails = g.l.map(x => x.a.email).filter(Boolean), faltan = g.l.length - mails.length, L = enlacesMail(mails, p.asunto, p.cuerpo);
+    return `<div class="redactor" data-k="${g.k}">
+      <p class="nota" style="margin:0">Va en copia oculta a ${mails.length} alumnos${faltan ? ` (${faltan} sin correo cargado: se lo agregás desde Alumnos → Editar)` : ''}. Lo que cambies en el texto queda guardado para la próxima vez con "Guardar y publicar".</p>
+      <label for="asunto-${g.k}">Asunto</label><input class="field" id="asunto-${g.k}" data-f="asunto" value="${esc(p.asunto)}">
+      <label for="cuerpo-${g.k}">Mensaje</label><textarea id="cuerpo-${g.k}" data-f="cuerpo">${esc(p.cuerpo)}</textarea>
+      <div class="acciones">
+        <a class="btn btn-gold" data-l="gmail" href="${esc(L.gmail)}" target="_blank" rel="noopener">Abrir en Gmail</a>
+        <a class="btn btn-line" data-l="outlook" href="${esc(L.outlook)}" target="_blank" rel="noopener">Abrir en Outlook</a>
+        <a class="btn btn-line" data-l="mailto" href="${esc(L.mailto)}">Abrir en mi programa de correo</a>
+        <button type="button" class="mini" data-restaurar="${g.k}">Volver al texto original</button>
+      </div></div>`;
+  }
+  $('contactos').oninput = e => {
+    const box = e.target.closest('.redactor'); if(!box) return;
+    const k = box.dataset.k, g = grupos_c.find(x => x.k === k);
+    padron.plantillas = padron.plantillas || {};
+    padron.plantillas[k] = {asunto: box.querySelector('[data-f=asunto]').value, cuerpo: box.querySelector('[data-f=cuerpo]').value};
+    const L = enlacesMail(g.l.map(x => x.a.email).filter(Boolean), padron.plantillas[k].asunto, padron.plantillas[k].cuerpo);
+    box.querySelectorAll('[data-l]').forEach(a => a.href = L[a.dataset.l]);
+    marcarCambio();
+  };
+  $('contactos').onclick = async e => {
+    if(e.target.dataset.escribir){ redactando = redactando === e.target.dataset.escribir ? null : e.target.dataset.escribir; renderTablero(); return; }
+    if(e.target.dataset.restaurar){ if(padron.plantillas) delete padron.plantillas[e.target.dataset.restaurar]; marcarCambio(); renderTablero(); return; }
+    const k = e.target.dataset.copiar; if(!k) return;
+    const g = grupos_c.find(x => x.k === k), mails = g.l.map(x => x.a.email).filter(Boolean), faltan = g.l.length - mails.length;
+    if(!mails.length){ aviso('Ninguno de este grupo tiene correo cargado.', 'info'); return; }
+    const txt = mails.join('; ');
+    try{ await navigator.clipboard.writeText(txt); aviso(`Copiados ${mails.length} correos.` + (faltan ? ` ${faltan} no tienen correo cargado.` : '') + ' Pegalos en el campo "Para" o "CCO" del mail.', 'ok'); }
+    catch(_){ aviso('Copiá estos correos: ' + txt, 'info'); }
+  };
+
+  // Asistencia por clase
+  const pres = dict.map(c => A.filter(a => a.clases.includes(c)).length);
+  const W = 760, H = 230, L = 40, R = 10, T = 14, B = 30, bw = (W - L - R) / Math.max(1, dict.length);
+  const y = v => T + (H - T - B) * (1 - v / 100);
+  let g = [0,25,50,75,100].map(v => `<line class="gl" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}%</text>`).join('');
+  const mx = Math.max(...pres), mn = Math.min(...pres);
+  g += dict.map((c,i) => {
+    const pc = N ? pres[i] / N * 100 : 0, x = L + i*bw + bw*0.18, w = bw*0.64, ses = SESIONES.find(s => s[0] === c);
+    const lab = (i === dict.length - 1 || pres[i] === mx || pres[i] === mn) ? `<text x="${x + w/2}" y="${y(pc) - 5}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${pres[i]}</text>` : '';
+    return `<g><title>Clase ${c} · ${fechaCorta(ses[1])}: ${pres[i]} presentes (${fmt(pc)}%)</title><rect x="${x}" y="${y(pc)}" width="${w}" height="${Math.max(0, y(0) - y(pc))}" rx="3" fill="#003575"/>${lab}<text x="${x + w/2}" y="${H - 12}" text-anchor="middle">${c}</text></g>`;
+  }).join('');
+  g += `<line class="ax" x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}"/><text x="${(W+L)/2}" y="${H}" text-anchor="middle">N° de clase</text>`;
+  $('chAsis').innerHTML = dict.length ? `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Porcentaje de presentes por clase">${g}</svg>` : '<p class="nota">Todavía no hay clases dictadas.</p>';
+
+  // Distribución de asistencia
+  const g75 = pcts.filter(p => p >= 75).length, g60 = pcts.filter(p => p >= 60 && p < 75).length, gB = pcts.filter(p => p < 60).length;
+  const seg = (n, c) => n ? `<span style="flex:${n};background:${c}" title="${n} alumnos"></span>` : '';
+  const lista = (titulo, arr) => arr.length ? `<details class="lista"><summary>${titulo} (${arr.length})</summary><ul>${arr.map(([a,p]) => `<li>${esc(a.nombre)} · ${fmt(p)}%</li>`).join('')}</ul></details>` : '';
+  const conPct = A.map((a,i) => [a, pcts[i]]).sort((x,y) => x[1] - y[1]);
+  $('distAsis').innerHTML = `<div class="stack">${seg(g75,C_OK)}${seg(g60,C_WARN)}${seg(gB,C_BAD)}</div>
+    <div class="leyenda"><span><i style="background:${C_OK}"></i>75% o más: <b>${g75}</b></span><span><i style="background:${C_WARN}"></i>60 a 74%: <b>${g60}</b></span><span><i style="background:${C_BAD}"></i>Menos de 60%: <b>${gB}</b></span></div>
+    ${lista('Ver los que están debajo del 75%', conPct.filter(([a,p]) => p < 75))}
+    ${lista('Ver los que no vinieron a las últimas 3 clases', aband.map(a => [a, pctSobre(a, dict)]))}`;
+
+  // Histograma de la instancia elegida
+  const cats = ['1','2','3','4','5','6','7','8','9','10','Aus.','s/n'];
+  const cnt = cats.map((c,i) => i < 10 ? rind.filter(v => Math.floor(v) === i + 1).length : i === 10 ? p1.filter(v => v === 'A').length : p1.filter(v => v === null).length);
+  const W2 = 420, H2 = 210, L2 = 28, B2 = 28, T2 = 18, bw2 = (W2 - L2 - 6) / cats.length, m2 = Math.max(1, ...cnt);
+  const y2 = v => T2 + (H2 - T2 - B2) * (1 - v / m2);
+  let h = `<line class="ax" x1="${L2}" x2="${W2-6}" y1="${y2(0)}" y2="${y2(0)}"/>`;
+  h += cats.map((c,i) => {
+    const col = i < 3 ? C_BAD : i < 10 ? C_OK : i === 10 ? C_AUS : C_NONE, x = L2 + i*bw2 + bw2*0.15, w = bw2*0.7;
+    return `<g><title>${i < 10 ? 'Nota ' + c : c === 'Aus.' ? 'Ausentes' : 'Sin nota cargada'}: ${cnt[i]} alumnos</title><rect x="${x}" y="${y2(cnt[i])}" width="${w}" height="${y2(0) - y2(cnt[i])}" rx="3" fill="${col}"/>${cnt[i] ? `<text x="${x + w/2}" y="${y2(cnt[i]) - 4}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${cnt[i]}</text>` : ''}<text x="${x + w/2}" y="${H2 - 10}" text-anchor="middle">${c}</text></g>`;
+  }).join('');
+  $('chNotas').innerHTML = p1.some(v => v !== null) ? `<svg viewBox="0 0 ${W2} ${H2}" role="img" aria-label="Alumnos por nota en el ${nomInstTab}">${h}</svg>
+    <div class="leyenda" style="margin-top:6px"><span><i style="background:${C_BAD}"></i>Desaprobado</span><span><i style="background:${C_OK}"></i>Aprobado</span><span><i style="background:${C_AUS}"></i>Ausente</span><span><i style="background:${C_NONE}"></i>Sin nota</span></div>` : '<p class="nota">Todavía no hay notas cargadas.</p>';
+  const sit = {}; A.forEach(a => { let st = situacion(a.notas); if(!st) return; if(st === 'En curso'){ const v = a.notas.p1 ?? a.notas.p2; st = 'En curso · ' + (apN(v) ? 'aprobado' : v === 'A' ? 'ausente' : 'desaprobado'); } sit[st] = (sit[st] || 0) + 1; });
+  $('chipsSit').innerHTML = Object.entries(sit).map(([k,v]) => `<span class="pill ${k === 'Promociona' ? 'ok' : /final|recup/.test(k) ? 'warn' : /^En curso/.test(k) ? 'neutral' : 'danger'}">${esc(k)}: ${v}</span>`).join('');
+
+  // Relación asistencia previa al parcial / nota
+  const prev = clasesPrevias(instTab), tramo = prev.length ? `${prev[0]} a ${prev[prev.length-1]}` : '';
+  $('titRel').textContent = 'Asistencia y notas del ' + nomInstTab;
+  $('notaRel').textContent = `Asistencia a las clases previas al ${nomInstTab}${tramo ? ' (' + tramo + ')' : ''}, según la nota que sacó cada uno.`;
+  const datos = A.map(a => ({a, p:pctSobre(a, prev), n:(a.notas || {})[instTab] ?? null}));
+  const grupos = [['Sacaron 2', d => d.n === 2], ['Otros desaprobados (1 y 3)', d => typeof d.n === 'number' && d.n < NOTA_MIN && d.n !== 2], ['Aprobados con 4 a 6', d => typeof d.n === 'number' && d.n >= NOTA_MIN && d.n < 7], ['Aprobados con 7 a 10', d => typeof d.n === 'number' && d.n >= 7], ['Ausentes', d => d.n === 'A'], ['Sin nota cargada', d => d.n === null]]
+    .map(([l,f]) => { const ds = datos.filter(f); return {l, n:ds.length, p:ds.length ? ds.reduce((s,d) => s + d.p, 0) / ds.length : null}; }).filter(x => x.n);
+  $('tablaRel').innerHTML = `<table class="tabla"><thead><tr><th>Grupo</th><th>Alumnos</th><th>Asistencia promedio</th></tr></thead><tbody>${grupos.map(x => `<tr><td>${x.l}</td><td>${x.n}</td><td><span class="barra" style="width:${Math.round((x.p || 0) * 0.9)}px"></span>${fmt(x.p)}%</td></tr>`).join('')}</tbody></table>`;
+  const pts = datos.filter(d => typeof d.n === 'number');
+  const W3 = 420, H3 = 250, L3 = 34, B3 = 34, T3 = 10, R3 = 20;
+  const x3 = v => L3 + (W3 - L3 - R3) * v / 100, y3 = v => T3 + (H3 - T3 - B3) * (1 - (v - 1) / 9);
+  let sc = [1,4,7,10].map(v => `<line class="gl" x1="${L3}" x2="${W3-R3}" y1="${y3(v)}" y2="${y3(v)}"/><text x="${L3-6}" y="${y3(v)+4}" text-anchor="end">${v}</text>`).join('');
+  sc += [0,25,50,75,100].map(v => `<text x="${x3(v)}" y="${H3-18}" text-anchor="middle">${v}%</text>`).join('');
+  sc += `<line class="ax" x1="${L3}" x2="${W3-R3}" y1="${y3(1)}" y2="${y3(1)}"/><line x1="${x3(0)}" x2="${x3(100)}" y1="${y3(NOTA_MIN)}" y2="${y3(NOTA_MIN)}" stroke="${C_BAD}" stroke-dasharray="4 4" stroke-width="1"/><text x="${x3(0)+4}" y="${y3(NOTA_MIN)-5}" text-anchor="start" style="fill:${C_BAD}">aprueba con 4</text>`;
+  sc += pts.map(d => { const j = ((d.a.id * 37) % 13 - 6) / 6; return `<circle cx="${x3(d.p) + j*3}" cy="${y3(d.n) + j*4}" r="5" fill="${apN(d.n) ? '#003575' : C_BAD}" fill-opacity=".7" stroke="#fff" stroke-width="1.5"><title>${esc(d.a.nombre)}: nota ${fmt(d.n,1).replace(',0','')}, asistencia ${fmt(d.p)}%</title></circle>`; }).join('');
+  sc += `<text x="${(W3+L3)/2}" y="${H3-2}" text-anchor="middle">Asistencia a las clases ${tramo}</text><text transform="translate(10 ${(H3-B3)/2}) rotate(-90)" text-anchor="middle">Nota</text>`;
+  $('chRel').innerHTML = pts.length ? `<svg viewBox="0 0 ${W3} ${H3}" role="img" aria-label="Nota del ${nomInstTab} según asistencia previa">${sc}</svg>` : '';
+  // Correlación
+  let frase = 'Todavía no hay notas cargadas para cruzar con la asistencia.';
+  if(pts.length >= 5){
+    const mxp = pts.reduce((s,d) => s + d.p, 0) / pts.length, myn = pts.reduce((s,d) => s + d.n, 0) / pts.length;
+    const cov = pts.reduce((s,d) => s + (d.p - mxp) * (d.n - myn), 0), vx = pts.reduce((s,d) => s + (d.p - mxp) ** 2, 0), vy = pts.reduce((s,d) => s + (d.n - myn) ** 2, 0);
+    const r = vx && vy ? cov / Math.sqrt(vx * vy) : 0, ar = Math.abs(r);
+    const fuerza = ar < 0.1 ? 'prácticamente no hay relación' : ar < 0.3 ? 'hay una relación débil' : ar < 0.5 ? 'hay una relación moderada' : 'hay una relación fuerte';
+    const dos = grupos.find(x => x.l === 'Sacaron 2'), aps = datos.filter(d => apN(d.n)), pa = aps.length ? aps.reduce((s,d) => s + d.p, 0) / aps.length : null;
+    frase = (dos && pa !== null ? `Los que sacaron 2 vinieron en promedio al <b>${fmt(dos.p)}%</b> de las clases previas al ${nomInstTab}; los que aprobaron, al <b>${fmt(pa)}%</b>. ` : '')
+      + `Entre asistencia y nota ${fuerza} (coeficiente de correlación ${fmt(r, 2)}${ar >= 0.1 ? (r > 0 ? ': a más asistencia, mejor nota' : ': a más asistencia, peor nota') : ''}). Muestra una tendencia del curso, no prueba que una cosa cause la otra.`;
+  }
+  $('fraseRel').innerHTML = frase;
+}
+
+// ---------- VISITAS (GoatCounter: sin cookies ni datos personales) ----------
+const PAGINAS_STATS = [['index.html','stats.js'],['cronograma.html','stats.js'],['casos.html','stats.js'],['bibliografia.html','stats.js'],['asistencia.html','stats.js'],['mi_asistencia.html','stats.js'],['web/viewer.html','../stats.js']];
+let gcCode = '';
+async function cargarVistas(){
+  try{ const f = await leerArchivo('stats.js'); const m = f && f.texto.match(/var CODE = '([a-z0-9-]*)'/); gcCode = m ? m[1] : ''; }catch(e){ gcCode = ''; }
+  renderVistas();
+}
+function renderVistas(){
+  const que = `<p class="nota">Cuenta las visitas a cada página del sitio y cuántas veces se abre cada PDF (apunte, clases, casos y Mintzberg, con la página en que se abrió), además de los clics a videos y formularios. No usa cookies ni guarda datos personales. Cuenta desde que se activa: no hay datos de antes.</p>`;
+  $('vistas').innerHTML = gcCode
+    ? `${que}<div class="tools" style="margin:0"><a class="btn btn-gold" href="https://${gcCode}.goatcounter.com" target="_blank" rel="noopener" style="text-decoration:none">Ver las visitas</a><button class="btn btn-line" id="gcReinst" type="button">Revisar que todas las páginas cuenten</button><span class="hint" style="margin:0">Contador activo: ${esc(gcCode)}.goatcounter.com</span></div>`
+    : `${que}<ol style="font-size:14px;line-height:1.7;margin:0 0 10px;padding-left:20px"><li>Creá una cuenta gratuita en <a href="https://www.goatcounter.com/signup" target="_blank" rel="noopener">goatcounter.com/signup</a>. Te pide elegir un código, por ejemplo <b>sa-saravia</b>.</li><li>Escribí ese código acá y tocá "Activar contador". El admin lo instala solo en todas las páginas.</li></ol>
+       <div class="tools" style="margin:0"><input class="field" id="gcInput" placeholder="Código de GoatCounter" style="max-width:260px"><button class="btn btn-gold" id="gcBtn" type="button">Activar contador</button></div>`;
+  const b = $('gcBtn'); if(b) b.onclick = () => activarVistas($('gcInput').value.trim().toLowerCase().replace(/\.goatcounter\.com.*$/, '').replace(/^https?:\/\//, ''));
+  const r = $('gcReinst'); if(r) r.onclick = () => activarVistas(gcCode);
+}
+async function activarVistas(code){
+  if(!/^[a-z0-9-]{2,40}$/.test(code)){ aviso('El código de GoatCounter tiene solo letras minúsculas, números y guiones (por ejemplo sa-saravia).', 'error'); return; }
+  aviso('Instalando el contador en las páginas…', 'info');
+  try{
+    const js = `// Contador de visitas (GoatCounter, sin cookies ni datos personales). Lo genera el admin del curso.
+(function(){
+  var CODE = '${code}';
+  if(!CODE) return;
+  window.goatcounter = {
+    endpoint: 'https://' + CODE + '.goatcounter.com/count',
+    path: function(p){
+      var f = location.pathname.split('/').pop() || 'index.html';
+      if(f === 'viewer.html'){
+        var m = location.search.match(/file=(?:\\.\\.\\/)?([^&#]+)/), pg = (location.hash.match(/page=(\\d+)/) || [])[1];
+        return '/pdf/' + (m ? decodeURIComponent(m[1]) : 'desconocido') + (pg && pg !== '1' ? ' (pág. ' + pg + ')' : '');
+      }
+      return '/' + f;
+    }
+  };
+  var s = document.createElement('script');
+  s.async = true; s.src = 'https://gc.zgo.at/count.js';
+  s.setAttribute('data-goatcounter', window.goatcounter.endpoint);
+  document.head.appendChild(s);
+  document.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('a[href]') : null;
+    if(!a || !window.goatcounter.count) return;
+    var h = a.getAttribute('href') || '';
+    if(/^https?:/i.test(h) || /\\.(mp4|docx?|pptx?|xlsx?)$/i.test(h)) window.goatcounter.count({path: 'clic: ' + (a.textContent || h).replace(/\\s+/g, ' ').trim().slice(0, 80), title: h, event: true});
+  }, true);
+})();
+`;
+    await escribirArchivo('stats.js', js, 'Admin: contador de visitas');
+    let instaladas = 0;
+    for(const [pag, src] of PAGINAS_STATS){
+      const f = await leerArchivo(pag); if(!f || f.texto.includes('stats.js')) continue;
+      const i = f.texto.lastIndexOf('</body>'), tag = `<script src="${src}" defer><\/script>\n`;
+      const nuevo = i >= 0 ? f.texto.slice(0, i) + tag + f.texto.slice(i) : f.texto + '\n' + tag;
+      await escribirArchivo(pag, nuevo, 'Admin: contador de visitas en ' + pag); instaladas++;
+    }
+    gcCode = code; renderVistas();
+    aviso(`Contador activo. ${instaladas ? `Se agregó a ${instaladas} páginas. ` : 'Todas las páginas ya lo tenían. '}Las visitas empiezan a aparecer en ${code}.goatcounter.com en unos minutos.`, 'ok');
+  }catch(e){ aviso('No se pudo instalar el contador: ' + (e.message || 'error de conexión'), 'error'); }
+}
+
+// ---------- ARCHIVOS ----------
+const EXT_OK = /\.(pdf|mp4|png|jpe?g|gif|webp|docx?|pptx?|xlsx?|zip)$/i;
+const MAX_MB = 50;
+function tamano(n){ return n >= 1048576 ? (n/1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n/1024)) + ' KB'; }
+function nombreLimpio(n){
+  const i = n.lastIndexOf('.'); const base = i > 0 ? n.slice(0,i) : n, ext = i > 0 ? n.slice(i+1) : '';
+  const b = norm(base).replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'archivo';
+  return ext ? b + '.' + norm(ext).replace(/[^a-z0-9]/g, '') : b;
+}
+async function cargarArchivos(){
+  try{
+    const r = await gh(`/repos/${OWNER}/${REPO}/contents/?ref=${BRANCH}`);
+    if(!r.ok) throw new Error();
+    archivos = (await r.json()).filter(f => f.type === 'file' && EXT_OK.test(f.name)).map(f => ({name:f.name, size:f.size})).sort((a,b) => a.name.localeCompare(b.name));
+  }catch(e){ archivos = []; }
+  renderArch(); if(abierto >= 0) renderCrono(); renderCasos();
+}
+function usosDe(nombre){
+  const u = !crono ? [] : crono.items.filter(it => (it.resources || []).some(r => destinoDe(r.href).archivo === nombre)).map(it => it.num ? 'clase ' + it.num : fechaCorta(it.date));
+  const enCasos = (casos || []).some(c => c.archivo === nombre);
+  return {crono:u, casos:enCasos};
+}
+function renderArch(){
+  $('listaArch').innerHTML = archivos.length ? archivos.map(f => {
+    const u = usosDe(f.name);
+    return `<div class="frow"><div class="who"><div class="name">${esc(f.name)}</div><div class="sub">${tamano(f.size)}${u.crono.length ? ' · en el cronograma: ' + esc(u.crono.join(', ')) : ''}${u.casos ? ' · en Casos Prácticos' : ''}</div></div><a href="${esc(f.name)}" target="_blank" rel="noopener">Ver</a></div>`;
+  }).join('') : '<div class="empty">No hay archivos para mostrar.</div>';
+}
+// Sube uno o más archivos al sitio y devuelve los nombres con los que quedaron publicados
+async function subirArchivos(fileList){
+  const subidos = [];
+  for(const f of Array.from(fileList)){
+    const nombre = nombreLimpio(f.name);
+    if(!EXT_OK.test(nombre)){ aviso(`"${f.name}" no es un tipo de archivo admitido.`, 'error'); continue; }
+    if(f.size > MAX_MB*1048576){ aviso(`"${f.name}" pesa ${tamano(f.size)}; el máximo es ${MAX_MB} MB. Para videos grandes conviene subirlos a YouTube y agregar el link.`, 'error'); continue; }
+    if(archivos.some(a => a.name === nombre) && !confirm(`Ya existe "${nombre}" en el sitio. ¿Reemplazarlo?`)) continue;
+    $('upState').textContent = `Subiendo ${nombre} (${tamano(f.size)})…`; aviso(`Subiendo ${nombre}…`, 'info');
+    try{
+      const contenido = b64(new Uint8Array(await f.arrayBuffer()));
+      const act = await gh(`/repos/${OWNER}/${REPO}/contents/${encodeURIComponent(nombre)}?ref=${BRANCH}`);
+      const sha = act.ok ? (await act.json()).sha : undefined;
+      const r = await gh(`/repos/${OWNER}/${REPO}/contents/${encodeURIComponent(nombre)}`, {method:'PUT', body:JSON.stringify({message:`Admin: archivo ${nombre}`, content:contenido, branch:BRANCH, ...(sha?{sha}:{})})});
+      if(!r.ok) throw new Error('GitHub respondió ' + r.status);
+      subidos.push(nombre);
+      archivos = archivos.filter(a => a.name !== nombre).concat({name:nombre, size:f.size}).sort((a,b) => a.name.localeCompare(b.name));
+    }catch(e){ aviso(`No se pudo subir "${f.name}": ${e.message || 'error de conexión'}.`, 'error'); }
+  }
+  $('upState').textContent = 'PDF, videos o imágenes. Se publican apenas terminan de subir.';
+  if(subidos.length) aviso(`Subido: ${subidos.join(', ')}. En el sitio queda disponible en un minuto o dos.`, 'ok');
+  renderArch();
+  return subidos;
+}
+$('upBtn').addEventListener('click', () => $('upInput').click());
+$('upInput').addEventListener('change', async e => { const fs = e.target.files; if(fs.length) await subirArchivos(fs); e.target.value = ''; });
+
+// ---------- CRONOGRAMA ----------
+const TIPOS = {intro:'Presentación', class:'Clase teórica', practica:'Práctica integradora', exam:'Parcial / final', holiday:'Feriado'};
+const ESTILOS = {'':'Material', mintz:'Mintzberg', caso:'Caso', form:'Formulario', video:'Video'};
+async function cargarCrono(){
+  try{
+    const arch = await leerArchivo(ARCH_CRONO);
+    if(arch){ crono = JSON.parse(arch.texto); }
+    else{
+      // Todavía no se guardó nunca: se parte del cronograma embebido en cronograma.html
+      const html = await leerArchivo('cronograma.html');
+      const m = html && html.texto.match(/<script type="application\/json" id="cronograma-base">([\s\S]*?)<\/script>/);
+      if(!m) throw new Error('falta-base');
+      crono = JSON.parse(m[1]);
+    }
+    crono.items.sort((x,y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0);
+  }catch(e){
+    crono = null;
+    $('listaCrono').innerHTML = `<div class="msg error" style="margin:0">${e.message === 'falta-base' ? 'Para editar el cronograma desde acá, primero hay que subir al sitio la versión nueva de cronograma.html.' : 'No se pudo cargar el cronograma. Recargá la página.'}</div>`;
+    return;
+  }
+  renderCrono(); renderArch();
+}
+function estiloDe(r){ return r.mintz ? 'mintz' : r.form ? 'form' : r.caso ? 'caso' : r.video ? 'video' : ''; }
+function destinoDe(href){
+  href = String(href || '');
+  if(!href) return {tipo:'archivo', archivo:'', pagina:''};
+  let m = href.match(/^web\/viewer\.html\?file=\.\.\/(.+?)(?:#page=(\d+))?$/);
+  if(m) return {tipo:'archivo', archivo:decodeURIComponent(m[1]), pagina:m[2] || '1'};
+  if(href && !/^[a-z]+:/i.test(href) && !href.startsWith('//')) return {tipo:'archivo', archivo:href, pagina:''};
+  return {tipo:'link', url:href};
+}
+function hrefDe(archivo, pagina){
+  if(!archivo) return '';
+  return /\.pdf$/i.test(archivo) ? `web/viewer.html?file=../${archivo}#page=${Math.max(1, parseInt(pagina,10) || 1)}` : archivo;
+}
+function renderCrono(){
+  if(!crono) return;
+  $('listaCrono').innerHTML = crono.items.map((it,i) => {
+    const hol = it.type === 'holiday';
+    const head = `<div class="chead"><span class="cdate">${fechaCorta(it.date)}</span><span class="badge ${it.type}">${hol ? 'Feriado' : (it.type === 'exam' ? 'Examen' : 'Clase') + (it.num ? ' ' + esc(it.num) : '')}</span><span class="ctopic">${esc(hol ? it.label : it.topic)}</span><button type="button" class="mini" data-act="abrir" data-i="${i}">${abierto === i ? 'Cerrar' : 'Editar'}</button></div>`;
+    if(abierto !== i) return `<div class="citem">${head}</div>`;
+    const recursos = (it.resources || []).map((r,j) => {
+      const d = destinoDe(r.href), est = estiloDe(r);
+      const opcionesArch = archivos.map(a => `<option value="${esc(a.name)}" ${d.archivo === a.name ? 'selected' : ''}>${esc(a.name)}</option>`).join('');
+      const falta = d.tipo === 'archivo' && d.archivo && !archivos.some(a => a.name === d.archivo) ? `<option value="${esc(d.archivo)}" selected>${esc(d.archivo)}</option>` : '';
+      const dest = d.tipo === 'archivo'
+        ? `<select class="field" data-f="archivo" data-j="${j}" aria-label="Archivo"><option value="">Elegí un archivo…</option>${falta}${opcionesArch}<option value="__subir__">⬆ Subir un archivo nuevo…</option></select><input class="field" data-f="pagina" data-j="${j}" type="number" min="1" value="${esc(d.pagina)}" placeholder="Pág." aria-label="Página" ${/\.pdf$/i.test(d.archivo || '') ? '' : 'disabled'}>`
+        : `<input class="field" data-f="url" data-j="${j}" type="url" value="${esc(d.url)}" placeholder="https://…" aria-label="Link" style="grid-column:span 2">`;
+      return `<div class="res">
+        <input class="field" data-f="label" data-j="${j}" value="${esc(r.label)}" placeholder="Texto del botón" aria-label="Texto del botón">
+        <select class="field" data-f="estilo" data-j="${j}" aria-label="Tipo de recurso">${Object.entries(ESTILOS).map(([k,v]) => `<option value="${k}" ${est === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+        <span class="ops"><button type="button" data-act="subir" data-j="${j}" title="Subir" aria-label="Mover arriba">↑</button><button type="button" data-act="bajar" data-j="${j}" title="Bajar" aria-label="Mover abajo">↓</button><button type="button" data-act="quitar" data-j="${j}" title="Quitar" aria-label="Quitar" style="color:var(--red)">✕</button></span>
+        <div class="dest"><select class="field" data-f="tipo" data-j="${j}" aria-label="Destino"><option value="archivo" ${d.tipo === 'archivo' ? 'selected' : ''}>Archivo del sitio</option><option value="link" ${d.tipo === 'link' ? 'selected' : ''}>Link externo</option></select>${dest}</div>
+      </div>`;
+    }).join('');
+    return `<div class="citem open" data-i="${i}">${head}<div class="cbody">
+      <div class="cgrid">
+        <div><label>Tipo</label><select class="field" data-f="type">${Object.entries(TIPOS).map(([k,v]) => `<option value="${k}" ${it.type === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+        <div><label>Fecha</label><input class="field" data-f="date" type="date" value="${esc(it.date)}"></div>
+        ${hol ? '' : `<div><label>N° de clase</label><input class="field" data-f="num" type="number" min="1" value="${esc(it.num ?? '')}"></div>`}
+      </div>
+      <label>${hol ? 'Descripción del feriado' : 'Tema'}</label>
+      <textarea data-f="${hol ? 'label' : 'topic'}">${esc(hol ? it.label : it.topic)}</textarea>
+      ${hol ? '' : `<label>Material de la clase</label>${recursos || '<p class="hint" style="margin:0">Todavía no tiene material.</p>'}`}
+      <div class="cfoot">${hol ? '<span></span>' : '<button type="button" class="btn btn-line" data-act="masrec">+ Agregar material</button>'}<button type="button" class="mini del" data-act="borrar">Eliminar esta fecha</button></div>
+    </div></div>`;
+  }).join('') || '<div class="empty">El cronograma está vacío.</div>';
+}
+function setEstilo(r, est){ delete r.mintz; delete r.form; delete r.caso; delete r.video; if(est) r[est] = true; }
+$('listaCrono').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const act = b.dataset.act;
+  if(act === 'abrir'){ const i = Number(b.dataset.i); abierto = abierto === i ? -1 : i; renderCrono(); return; }
+  const it = crono.items[abierto]; if(!it) return;
+  const j = Number(b.dataset.j), rs = it.resources || (it.resources = []);
+  if(act === 'masrec') rs.push({label:'', href:''});
+  if(act === 'quitar') rs.splice(j,1);
+  if(act === 'subir' && j > 0) [rs[j-1], rs[j]] = [rs[j], rs[j-1]];
+  if(act === 'bajar' && j < rs.length-1) [rs[j+1], rs[j]] = [rs[j], rs[j+1]];
+  if(act === 'borrar'){
+    if(!confirm('¿Eliminar esta fecha del cronograma?')) return;
+    crono.items.splice(abierto,1); abierto = -1;
+  }
+  marcarCambio('crono'); renderCrono();
+});
+// Texto: se guarda mientras se escribe, sin redibujar
+$('listaCrono').addEventListener('input', e => {
+  const f = e.target.dataset.f, it = crono.items[abierto]; if(!f || !it) return;
+  const j = e.target.dataset.j;
+  if(j === undefined){
+    if(f === 'topic' || f === 'label') it[f] = e.target.value;
+    else if(f === 'num') it.num = e.target.value === '' ? undefined : Number(e.target.value);
+    else return;
+  }else{
+    const r = it.resources[Number(j)];
+    if(f === 'label') r.label = e.target.value;
+    else if(f === 'url') r.href = e.target.value.trim();
+    else if(f === 'pagina') r.href = hrefDe(destinoDe(r.href).archivo, e.target.value);
+    else return;
+  }
+  marcarCambio('crono');
+});
+// Selectores y fecha: cambian la estructura, se redibuja
+$('listaCrono').addEventListener('change', async e => {
+  const f = e.target.dataset.f, it = crono.items[abierto]; if(!f || !it) return;
+  const j = e.target.dataset.j, v = e.target.value;
+  if(j === undefined){
+    if(f === 'type'){
+      const eraFeriado = it.type === 'holiday'; it.type = v;
+      if(v === 'holiday'){ it.label = it.label || it.topic || 'Feriado'; delete it.topic; delete it.num; delete it.resources; }
+      else if(eraFeriado){ it.topic = it.topic || it.label || ''; delete it.label; it.resources = it.resources || []; }
+    }else if(f === 'date'){
+      if(!v) return;
+      it.date = v; crono.items.sort((x,y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0); abierto = crono.items.indexOf(it);
+    }else return;
+  }else{
+    const r = it.resources[Number(j)];
+    if(f === 'estilo') setEstilo(r, v);
+    else if(f === 'tipo') r.href = '';
+    else if(f === 'archivo'){
+      if(v === '__subir__'){
+        const inp = document.createElement('input'); inp.type = 'file';
+        inp.onchange = async () => {
+          if(!inp.files.length){ renderCrono(); return; }
+          const [nombre] = await subirArchivos(inp.files);
+          if(nombre){ r.href = hrefDe(nombre, 1); if(/\.mp4$/i.test(nombre)) setEstilo(r, 'video'); marcarCambio('crono'); }
+          renderCrono();
+        };
+        inp.oncancel = () => renderCrono();
+        inp.click(); return;
+      }
+      r.href = hrefDe(v, 1);
+    }else return;
+    if(f === 'tipo' && v === 'link') r.href = 'https://';
+  }
+  marcarCambio('crono'); renderCrono();
+});
+$('addItemBtn').addEventListener('click', () => {
+  if(!crono) return;
+  const hoy = hoyStr(); const nums = crono.items.map(x => Number(x.num) || 0);
+  const it = {type:'class', num:Math.max(0, ...nums) + 1, date:hoy, topic:'', resources:[]};
+  crono.items.push(it); crono.items.sort((x,y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0);
+  abierto = crono.items.indexOf(it); marcarCambio('crono'); renderCrono();
+  const el = document.querySelector('.citem.open'); if(el) el.scrollIntoView({block:'center'});
+});
+
+// ---------- CASOS PRÁCTICOS ----------
+async function cargarCasos(){
+  try{
+    const arch = await leerArchivo(ARCH_CASOS);
+    if(arch){ casos = JSON.parse(arch.texto).casos; }
+    else{
+      const html = await leerArchivo('casos.html');
+      const m = html && html.texto.match(/<script type="application\/json" id="casos-base">([\s\S]*?)<\/script>/);
+      if(!m) throw new Error('falta-base');
+      casos = JSON.parse(m[1]).casos;
+    }
+  }catch(e){
+    casos = null;
+    $('listaCasos').innerHTML = `<div class="msg error" style="margin:0">${e.message === 'falta-base' ? 'Para editar los casos desde acá, primero hay que subir al sitio la versión nueva de casos.html.' : 'No se pudieron cargar los casos. Recargá la página.'}</div>`;
+    return;
+  }
+  renderCasos(); renderArch();
+}
+function renderCasos(){
+  if(!casos) return;
+  $('listaCasos').innerHTML = casos.map((c,i) => {
+    const opciones = archivos.map(a => `<option value="${esc(a.name)}" ${c.archivo === a.name ? 'selected' : ''}>${esc(a.name)}</option>`).join('');
+    const falta = c.archivo && !archivos.some(a => a.name === c.archivo) ? `<option value="${esc(c.archivo)}" selected>${esc(c.archivo)}</option>` : '';
+    return `<div class="res" data-i="${i}" style="background:#fff;border-width:1.5px;border-radius:12px;padding:14px;grid-template-columns:1fr auto">
+      <input class="field" data-f="titulo" value="${esc(c.titulo)}" placeholder="Nombre del caso" aria-label="Nombre del caso" style="font-weight:600">
+      <span class="ops"><button type="button" data-act="subir" title="Subir" aria-label="Mover arriba">↑</button><button type="button" data-act="bajar" title="Bajar" aria-label="Mover abajo">↓</button><button type="button" data-act="quitar" title="Quitar" aria-label="Quitar" style="color:var(--red)">✕</button></span>
+      <div class="dest" style="grid-template-columns:1fr 1fr">
+        <select class="field" data-f="archivo" aria-label="Consignas"><option value="">Consignas: elegí un archivo…</option>${falta}${opciones}<option value="__subir__">⬆ Subir un archivo nuevo…</option></select>
+        <input class="field" data-f="form" type="url" value="${esc(c.form)}" placeholder="Link del formulario (opcional)" aria-label="Link del formulario">
+      </div>
+    </div>`;
+  }).join('') || '<div class="empty">Todavía no hay casos.</div>';
+}
+$('addCasoBtn').addEventListener('click', () => {
+  if(!casos) return;
+  casos.push({titulo:'', archivo:'', form:''}); marcarCambio('casos'); renderCasos();
+  const ins = document.querySelectorAll('#listaCasos [data-f=titulo]'); const u = ins[ins.length-1]; if(u){ u.scrollIntoView({block:'center'}); u.focus(); }
+});
+$('listaCasos').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const i = Number(b.closest('[data-i]').dataset.i), act = b.dataset.act;
+  if(act === 'quitar'){ if(!confirm(`¿Quitar "${casos[i].titulo || 'este caso'}" de Casos Prácticos? El archivo no se borra.`)) return; casos.splice(i,1); }
+  else if(act === 'subir' && i > 0) [casos[i-1], casos[i]] = [casos[i], casos[i-1]];
+  else if(act === 'bajar' && i < casos.length-1) [casos[i+1], casos[i]] = [casos[i], casos[i+1]];
+  else return;
+  marcarCambio('casos'); renderCasos();
+});
+$('listaCasos').addEventListener('input', e => {
+  const f = e.target.dataset.f; if(f !== 'titulo' && f !== 'form') return;
+  casos[Number(e.target.closest('[data-i]').dataset.i)][f] = f === 'form' ? e.target.value.trim() : e.target.value;
+  marcarCambio('casos');
+});
+$('listaCasos').addEventListener('change', e => {
+  if(e.target.dataset.f !== 'archivo') return;
+  const c = casos[Number(e.target.closest('[data-i]').dataset.i)], v = e.target.value;
+  if(v === '__subir__'){
+    const inp = document.createElement('input'); inp.type = 'file';
+    inp.onchange = async () => {
+      if(inp.files.length){ const [nombre] = await subirArchivos(inp.files); if(nombre){ c.archivo = nombre; marcarCambio('casos'); } }
+      renderCasos();
+    };
+    inp.oncancel = () => renderCasos();
+    inp.click(); return;
+  }
+  c.archivo = v; marcarCambio('casos');
+});
+
+// ---------- GUARDAR ----------
+$('saveBtn').addEventListener('click', async () => {
+  $('saveBtn').disabled = true; $('saveState').textContent = 'Guardando…';
+  try{
+    const cuando = new Date().toLocaleString('es-AR'); const hecho = [];
+    if(dirtyAsis){
+      const publico = JSON.stringify(await construirPublico());
+      const cifrado = await cifrar(padron, PASS);
+      await escribirArchivo(ARCH_PADRON, cifrado, `Admin: padrón actualizado (${cuando})`);
+      await escribirArchivo(ARCH_PUBLICO, publico, `Admin: asistencia actualizada (${cuando})`);
+      dirtyAsis = false; hecho.push(dirtyNotas ? 'el padrón' : 'la asistencia');
+    }
+    if(dirtyNotas){
+      const datos = await construirNotas(p => { $('saveState').textContent = `Cifrando notas… ${p}%`; });
+      await escribirArchivo(ARCH_NOTAS, JSON.stringify(datos), `Admin: notas actualizadas (${cuando})`);
+      dirtyNotas = false; hecho.push('las notas');
+    }
+    if(dirtyCasos){
+      const mal = casos.find(c => !String(c.titulo || '').trim() || (!c.archivo && !c.form));
+      if(mal) throw new Error(`hay un caso sin nombre o sin consignas ni formulario${mal.titulo ? ' (' + mal.titulo + ')' : ''}. Completalo o quitalo.`);
+      await escribirArchivo(ARCH_CASOS, JSON.stringify({casos}, null, 1), `Admin: casos actualizados (${cuando})`);
+      dirtyCasos = false; hecho.push('los casos');
+    }
+    if(dirtyCrono){
+      const incompleta = crono.items.find(it => (it.resources || []).some(r => !String(r.label || '').trim() || !r.href || r.href === 'https://'));
+      if(incompleta) throw new Error(`hay material sin texto o sin destino en la fecha ${fechaCorta(incompleta.date)}. Completalo o quitalo.`);
+      crono.items.sort((x,y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0);
+      await escribirArchivo(ARCH_CRONO, JSON.stringify({items:crono.items}, null, 1), `Admin: cronograma actualizado (${cuando})`);
+      dirtyCrono = false; hecho.push('el cronograma'); abierto = -1; renderCrono();
+    }
+    dirty = false; $('saveState').textContent = 'Guardado ' + new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}); $('saveState').classList.remove('dirty');
+    aviso(`Guardado: ${hecho.join(', ')}. En el sitio se ve en un minuto o dos.`, 'ok');
+  }catch(e){
+    dirty = dirtyAsis || dirtyCrono || dirtyCasos || dirtyNotas; $('saveBtn').disabled = !dirty; $('saveState').textContent = 'Cambios sin guardar';
+    aviso('No se pudo guardar: ' + (e.message || 'error de conexión') + ' Tus cambios siguen en esta pantalla; probá de nuevo.', 'error');
+  }
+});
+</script>
+</body>
+</html>
